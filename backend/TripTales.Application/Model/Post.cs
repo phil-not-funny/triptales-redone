@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 
 namespace Triptales.Application.Model
@@ -59,6 +60,7 @@ namespace Triptales.Application.Model
         public class Day(string title, string description, DateOnly date)
         {
             public string Title { get; set; } = title;
+            [MaxLength(5000, ErrorMessage = "Day description does not meet Requirements. Max Length = 5000")]
             public string Description { get; set; } = description;
             public DateOnly Date { get; set; } = date;
             public List<string> Pictures { get; set; } = new();

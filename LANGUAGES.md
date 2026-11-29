@@ -7,7 +7,7 @@ The UI texts live in `frontend/messages/<language>.json` (next-intl). This file 
 | English    | `en.json` | Source, complete    |
 | German     | `de.json` | Complete            |
 | Dutch      | `nl.json` | Complete            |
-| Hungarian  | `hu.json` | 8 keys open, 1 to check |
+| Hungarian  | `hu.json` | 9 keys open, 1 to check |
 
 ## Rules
 
@@ -38,6 +38,7 @@ Missing in `hu.json` (shown in English until translated):
 | `Forms.NewPostForm.edit.error`        | Failed to save post!                                  |
 | `Forms.NewPostForm.edit.pictureError` | Post saved, but some pictures could not be uploaded.  |
 | `Forms.NewPostForm.upload.saving`     | Saving your post …                                    |
+| `Forms.DayForm.validation.descriptionTooLong` | The description must not be longer than {max, number} characters. |
 | `Sidebar.languageUnavailable`         | Language not available yet                            |
 
 To check:

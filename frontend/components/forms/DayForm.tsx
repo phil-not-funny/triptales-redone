@@ -17,6 +17,9 @@ import {
 import { FormInput } from "../low/FormInput";
 import { useTranslations } from "next-intl";
 
+// This is the limit for the Post.Day.description attribute in the database.
+const MAX_DESCRIPTION_LENGTH = 5000;
+
 type DayFormValues = {
   title: string;
   description: string;
@@ -46,7 +49,12 @@ function getDayFormSchema(
     title: z.string().min(1, { message: t("validation.titleRequired") }),
     description: z
       .string()
-      .min(1, { message: t("validation.descriptionRequired") }),
+      .min(1, { message: t("validation.descriptionRequired") })
+      .max(MAX_DESCRIPTION_LENGTH, {
+        message: t("validation.descriptionTooLong", {
+          max: MAX_DESCRIPTION_LENGTH,
+        }),
+      }),
     date: z
       .date({ message: t("validation.dateRequired") })
       .refine((date) => !minDate || date >= minDate, {
@@ -131,6 +139,7 @@ export function DayForm({
               control={form.control}
               name="description"
               label={t("description")}
+              type="markdown"
               required
             />
             <FormInput

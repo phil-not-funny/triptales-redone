@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -44,6 +45,9 @@ namespace Triptales.Controllers
             return (post, null);
         }
 
+        private static bool AreDaysValid(List<Post.Day> days) =>
+            days.All(d => Validator.TryValidateObject(d, new ValidationContext(d), null, validateAllProperties: true));
+
         [HttpGet]
         public async Task<ActionResult<List<PostSmallDto>>> GetPosts()
         {
@@ -71,7 +75,10 @@ namespace Triptales.Controllers
         {
             var user = await GetAuthenticatedOrDefault();
             if (user is null) return Unauthorized("User not authenticated");
-            var post = new Post(cmd.Title, cmd.Description, user, DateOnly.Parse(cmd.StartDate), DateOnly.Parse(cmd.EndDate), cmd.Days.Select(d => new Post.Day(d.Title, d.Description, DateOnly.Parse(d.Date))).ToList());
+            var days = cmd.Days.Select(d => new Post.Day(d.Title, d.Description, DateOnly.Parse(d.Date))).ToList();
+            if (!AreDaysValid(days)) return BadRequest("Insert failed! Check if the parameters are correct");
+
+            var post = new Post(cmd.Title, cmd.Description, user, DateOnly.Parse(cmd.StartDate), DateOnly.Parse(cmd.EndDate), days);
             return await _repository.Insert(post) ? Ok(post.Guid) : BadRequest("Insert failed! Check if the parameters are correct");
         }
 
@@ -110,6 +117,8 @@ namespace Triptales.Controllers
                     return BadRequest("Update failed! Check if the parameters are correct");
                 days.Add(new Post.Day(day.Title, day.Description, date) { Pictures = day.Pictures });
             }
+
+            if (!AreDaysValid(days)) return BadRequest("Update failed! Check if the parameters are correct");
 
             _repository.RemoveDays(post!);
             var unused = post!.Update(cmd.Title, cmd.Description, startDate, endDate, cmd.Pictures, days);
