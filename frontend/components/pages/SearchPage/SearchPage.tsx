@@ -70,7 +70,7 @@ const SearchPage: React.FC = () => {
           onChange={(e) => setTerm(e.target.value)}
           placeholder={t("placeholder")}
           aria-label={t("placeholder")}
-          className="border-border bg-background h-12 rounded-xl pl-11 text-base shadow-sm"
+          className="border-border bg-surface h-12 rounded-xl pl-11 text-base shadow-sm"
         />
       </div>
 

@@ -58,17 +58,19 @@ The shadcn tokens (`background`, `foreground`, `card`, `popover`, `primary`,
 `chart-*`, and `sidebar-*`, including each foreground counterpart) are mapped
 in `frontend/app/globals.css` through Tailwind's `@theme inline` block. Define
 their values in both `:root` and `.dark`; keep foreground/background pairs
-contrast-checked when changing them. The brand text token `primary-dark` is
-also theme-aware in that file.
+contrast-checked when changing them. The app uses `bg-surface` as the clearer
+utility name for the shadcn `background` token, preserving the expected
+underlying variable for shadcn compatibility. The brand text token
+`primary-dark` is also theme-aware in that file.
 
 ## Background and surface colors
 
 | Surface use case | Background | Foreground/border |
 | --- | --- | --- |
-| App/page canvas | `bg-background` | `text-foreground` |
+| App/page canvas and default surface | `bg-surface` | `text-foreground` |
 | Cards and standalone panels | `bg-card` | `text-card-foreground`, `border-border` |
 | Popovers and menus | `bg-popover` | `text-popover-foreground`, `border-border` |
-| Subtle grouped areas, metadata strips, and progress tracks | `bg-muted` | `text-muted-foreground` |
+| Subtle grouped areas, metadata strips, and progress tracks | `bg-muted` | `text-muted-foreground`; the muted surface should remain visibly distinct from `bg-surface`. |
 | Hovered or selected neutral controls | `bg-accent` | `text-accent-foreground` |
 | Primary action or selected brand state | `bg-primary` | `text-primary-foreground` |
 | Destructive action/state | `bg-destructive` | `text-destructive-foreground` |
@@ -82,3 +84,7 @@ sections, and semantic border tokens over fixed gray borders. Avoid fixed
 reserved fixed colors are appropriate only for deliberately fixed-color
 content such as the white controls over the dark image viewer. Do not use
 `bg-transparent` as a replacement for a required surface.
+
+Avatar fallbacks are a deliberate exception: use `bg-gray-200` to keep the
+empty avatar placeholder neutral and recognizable, rather than treating it as
+a general muted surface.
