@@ -19,7 +19,7 @@ namespace Triptales.Application.Model
             MemberSince = DateOnly.FromDateTime(DateTime.Now);
         }
 
-        public User(string username, string email, string password, string displayName, string biography, string placeOfResidence, string favoriteDestination) : this(username, email, password, displayName)
+        public User(string username, string email, string password, string displayName, string? biography, string? placeOfResidence, string? favoriteDestination) : this(username, email, password, displayName)
         {
             Biography = biography;
             PlaceOfResidence = placeOfResidence;
