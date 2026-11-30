@@ -153,7 +153,7 @@ export function DayForm({
             />
             <DialogFooter
               className={
-                removeBtn ? "!flex !flex-row !justify-between" : undefined
+                removeBtn ? "flex! flex-row! justify-between!" : undefined
               }
             >
               {removeBtn && (

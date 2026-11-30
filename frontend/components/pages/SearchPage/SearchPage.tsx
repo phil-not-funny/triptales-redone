@@ -62,7 +62,7 @@ const SearchPage: React.FC = () => {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-10 px-4 py-10">
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-gray-400" />
+        <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2" />
         <Input
           type="search"
           autoFocus
@@ -70,7 +70,7 @@ const SearchPage: React.FC = () => {
           onChange={(e) => setTerm(e.target.value)}
           placeholder={t("placeholder")}
           aria-label={t("placeholder")}
-          className="h-12 rounded-xl border-gray-100 bg-white pl-11 text-base shadow-sm"
+          className="border-border bg-surface h-12 rounded-xl pl-11 text-base shadow-sm"
         />
       </div>
 
@@ -106,7 +106,7 @@ const SearchPage: React.FC = () => {
           )}
         </>
       ) : (
-        <p className="text-center text-gray-500">{t("hint")}</p>
+        <p className="text-muted-foreground text-center">{t("hint")}</p>
       )}
     </div>
   );

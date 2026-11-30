@@ -23,9 +23,9 @@ export default async function Landing() {
         </Link>
       </div>
 
-      <Card className="flex items-center justify-center bg-neutral-100 p-4 py-8 md:basis-1/2">
+      <Card className="flex items-center justify-center bg-card p-4 py-8 md:basis-1/2">
         <CardHeader className="w-full">
-          <CardTitle className="font-title !text-primary-saturated border-primary-light border-b text-center text-3xl uppercase">
+          <CardTitle className="font-title text-primary-dark! border-primary-light border-b pb-2 text-center text-3xl uppercase">
             {t("welcomeBack")}
           </CardTitle>
           <CardDescription className="text-center">

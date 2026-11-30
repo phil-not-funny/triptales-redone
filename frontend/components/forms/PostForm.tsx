@@ -253,7 +253,7 @@ export function PostForm(props: PostFormProps) {
                   onRemove={() => handleRemoveDay(idx)}
                 >
                   <PenBox className="h-4 w-4" /> {tCommon("day")} {idx + 1}{" "}
-                  <span className="text-gray-500">
+                  <span className="text-muted-foreground">
                     {beautifyDate(parseDateOnlyString(day.date))}
                   </span>
                 </DayForm>

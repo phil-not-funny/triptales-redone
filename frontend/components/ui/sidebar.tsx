@@ -276,7 +276,7 @@ function SidebarTrigger({
             }}
             {...props}
           >
-            <PanelLeftIcon className="!h-5 !w-5" />
+            <PanelLeftIcon className="h-5! w-5!" />
             <span className="sr-only">Toggle Sidebar</span>
           </Button>
         </TooltipTrigger>
@@ -316,7 +316,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<"main">) {
     <main
       data-slot="sidebar-inset"
       className={cn(
-        "bg-background relative flex w-full flex-1 flex-col",
+        "bg-surface relative flex w-full flex-1 flex-col",
         "md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-xl md:peer-data-[variant=inset]:shadow-sm md:peer-data-[variant=inset]:peer-data-[state=collapsed]:ml-2",
         className,
       )}
@@ -333,7 +333,7 @@ function SidebarInput({
     <Input
       data-slot="sidebar-input"
       data-sidebar="input"
-      className={cn("bg-background h-8 w-full shadow-none", className)}
+      className={cn("bg-surface h-8 w-full shadow-none", className)}
       {...props}
     />
   );
@@ -485,9 +485,9 @@ const sidebarMenuButtonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary-main hover:bg-primary-hover",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
         outline:
-          " bg-background hover:!bg-primary-hover shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
+          "border border-sidebar-border bg-surface hover:bg-primary-hover hover:text-primary-foreground",
       },
       size: {
         default: "h-8 text-sm",

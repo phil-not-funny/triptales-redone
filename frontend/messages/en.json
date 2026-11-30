@@ -175,7 +175,9 @@
     "end": "End",
     "enlargePicture": "Enlarge picture {index}",
     "previousPicture": "Previous picture",
-    "nextPicture": "Next picture"
+    "nextPicture": "Next picture",
+    "zoomIn": "Zoom in on picture",
+    "zoomOut": "Zoom out on picture"
   },
   "PostControls": {
     "liked": "Liked",

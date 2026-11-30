@@ -9,7 +9,7 @@ export const SettingsFlavorSection: React.FC<UserSettingsProps> = ({ user }) => 
   
   return (
     <div className="w-full max-w-xl px-3 md:px-0">
-      <h2 className="text-center text-xl font-semibold text-gray-700">
+      <h2 className="text-foreground text-center text-xl font-semibold">
         {t("customization")}
       </h2>
       <UserFlavorForm user={user} />

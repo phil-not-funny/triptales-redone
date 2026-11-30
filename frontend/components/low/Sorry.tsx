@@ -15,7 +15,7 @@ const Sorry: React.FC<SorryProps> = ({
 
   return (
     <div
-      className={`flex min-h-[200px] flex-col items-center justify-center p-4 text-gray-800 ${className}`}
+      className={`text-foreground flex min-h-[200px] flex-col items-center justify-center p-4 ${className}`}
     >
       <pre className="mb-4 text-4xl">:(</pre>
       <p className="text-center">

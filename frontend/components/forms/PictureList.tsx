@@ -32,7 +32,7 @@ export function PictureList({ pictures, targets, onRemove }: PictureListProps) {
             className="h-32 w-full rounded-md object-cover"
           />
           <div className="flex items-center justify-between gap-2">
-            <span className="text-sm text-gray-500">
+            <span className="text-muted-foreground text-sm">
               {targets.find((x) => x.value === picture.target)?.label}
             </span>
             <Button

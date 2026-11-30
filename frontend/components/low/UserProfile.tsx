@@ -18,8 +18,8 @@ const UserProfileCardContent = async ({ user }: UserProfileProps) => {
       initialFollowing={user.userFollowing}
       initialFollowerCount={user.followerCount}
     >
-      <CardHeader className="flex items-center gap-6 border-b border-gray-100 pb-6">
-        <Avatar user={user} className="!h-24 !w-24" textClassName="!text-4xl" />
+      <CardHeader className="border-border flex items-center gap-6 border-b pb-6">
+        <Avatar user={user} className="h-24! w-24!" textClassName="text-4xl!" />
         <div className="flex-1">
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-semibold">{user.displayName}</h1>
@@ -27,7 +27,7 @@ const UserProfileCardContent = async ({ user }: UserProfileProps) => {
               <Verified className="text-primary-saturated h-6 w-6" />
             )}
           </div>
-          <p className="mt-1 text-sm text-gray-700">@{user.username}</p>
+          <p className="text-muted-foreground mt-1 text-sm">@{user.username}</p>
           <div className="mt-3 flex items-center gap-4 text-sm">
             <span>
               <FollowerCount />{" "}
@@ -45,7 +45,7 @@ const UserProfileCardContent = async ({ user }: UserProfileProps) => {
           </p>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-4 rounded-lg bg-gray-100 p-4 md:grid-cols-2">
+        <div className="mt-6 grid grid-cols-1 gap-4 rounded-lg bg-muted p-4 md:grid-cols-2">
           <div className="md:col-span-2">
             <h3 className="text-sm font-medium">{t("joined")}</h3>
             <p className="mt-1 text-xs">

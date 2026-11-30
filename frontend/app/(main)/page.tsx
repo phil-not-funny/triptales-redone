@@ -1,7 +1,7 @@
 import PageHead from "@/components/top/PageHead";
 import RandomPosts from "@/components/top/RandomPosts";
 import Image from "next/image";
-import { useTranslations } from 'next-intl';
+import { useTranslations } from "next-intl";
 
 export default function Home() {
   const t = useTranslations("Home");
@@ -20,7 +20,7 @@ export default function Home() {
           <h1 className="text-primary-saturated text-3xl font-bold tracking-wider uppercase text-shadow-lg/30 md:text-5xl">
             {t("title")}
           </h1>
-          <p className="text-primary-main text-lg tracking-tight text-shadow-lg/30">
+          <p className="text-primary-saturated text-lg tracking-tight text-shadow-lg/30">
             {t("subheading")}
           </p>
         </div>
