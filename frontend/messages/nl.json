@@ -175,7 +175,9 @@
     "end": "Einde",
     "enlargePicture": "Foto {index} vergroten",
     "previousPicture": "Vorige foto",
-    "nextPicture": "Volgende foto"
+    "nextPicture": "Volgende foto",
+    "zoomIn": "Foto inzoomen",
+    "zoomOut": "Foto uitzoomen"
   },
   "PostControls": {
     "liked": "Vind ik leuk",

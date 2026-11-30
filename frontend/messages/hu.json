@@ -166,7 +166,9 @@
     "end": "Vége",
     "enlargePicture": "Kép nagyitása {index}",
     "previousPicture": "Előző kép",
-    "nextPicture": "Következő kép"
+    "nextPicture": "Következő kép",
+    "zoomIn": "Kép nagyítása",
+    "zoomOut": "Kép kicsinyítése"
   },
   "PostControls": {
     "liked": "kedvelted",

@@ -5,11 +5,5 @@ interface Props extends PropsWithChildren {
 }
 
 export default async function PageHead({ children, className }: Props) {
-  return (
-    <div
-      className={`w-full min-h-screen ${className}`}
-    >
-      {children}
-    </div>
-  );
-};
+  return <div className={`min-h-screen w-full ${className}`}>{children}</div>;
+}

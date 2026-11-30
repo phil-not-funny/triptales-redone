@@ -1,6 +1,6 @@
 import { PostForm } from "@/components/forms/PostForm";
 import PageHead from "@/components/top/PageHead";
-import { getTranslations } from 'next-intl/server';
+import { getTranslations } from "next-intl/server";
 import LoginRequired from "@/components/low/LoginRequired";
 import UserService from "@/lib/services/userService";
 
