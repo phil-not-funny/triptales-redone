@@ -148,6 +148,7 @@
       "validation": {
         "titleRequired": "Ein Titel ist erforderlich",
         "descriptionRequired": "Eine Beschreibung ist erforderlich",
+        "descriptionTooLong": "Die Beschreibung darf höchstens {max, number} Zeichen lang sein.",
         "dateRequired": "Bitte wähle ein Datum aus.",
         "dateOutsideRange": "Der Tag muss innerhalb des Reisezeitraums liegen."
       }

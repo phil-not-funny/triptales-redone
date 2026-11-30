@@ -148,6 +148,7 @@
       "validation": {
         "titleRequired": "A title is required",
         "descriptionRequired": "A description is required",
+        "descriptionTooLong": "The description must not be longer than {max, number} characters.",
         "dateRequired": "Please pick a date.",
         "dateOutsideRange": "The day must be within the travel period."
       }

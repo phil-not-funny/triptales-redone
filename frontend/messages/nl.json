@@ -148,6 +148,7 @@
       "validation": {
         "titleRequired": "Een titel is verplicht",
         "descriptionRequired": "Een beschrijving is verplicht",
+        "descriptionTooLong": "De beschrijving mag niet langer zijn dan {max, number} tekens.",
         "dateRequired": "Kies een datum.",
         "dateOutsideRange": "De dag moet binnen de reisperiode liggen."
       }

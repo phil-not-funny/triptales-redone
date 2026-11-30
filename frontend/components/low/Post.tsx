@@ -116,7 +116,7 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
                       alt={day.title}
                       className="mb-3"
                     />
-                    <p className="text-gray-700">{day.description}</p>
+                    <MarkdownOnly source={day.description} />
                   </AccordionContent>
                 </AccordionItem>
               ))}
