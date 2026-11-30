@@ -108,7 +108,7 @@ export function DateRangePicker({
               : undefined
           }
           modifiersClassNames={{
-            preview: "bg-green-100",
+            preview: "bg-primary/20",
             previewStart: "rounded-l-full",
             previewEnd: "rounded-r-full",
           }}
@@ -117,8 +117,8 @@ export function DateRangePicker({
           classNames={{
             outside: "invisible",
             ...(showPreview && {
-              range_start: "bg-green-100",
-              range_end: "bg-green-100",
+              range_start: "bg-primary/20",
+              range_end: "bg-primary/20",
             }),
           }}
           autoFocus

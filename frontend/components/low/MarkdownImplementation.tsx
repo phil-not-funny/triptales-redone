@@ -6,7 +6,7 @@ export const MarkdownOnly: React.FC<{source: string}> = ({source}) => {
   return (
     <MDEditor.Markdown
       source={source}
-      className="leading-relaxed text-gray-700"
+      className="text-foreground leading-relaxed"
     />
   );
 };

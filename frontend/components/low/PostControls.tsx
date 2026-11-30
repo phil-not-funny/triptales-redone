@@ -55,13 +55,17 @@ export const PostControls: React.FC<PostProps> = ({ post, embed }) => {
         <Button
           variant={"ghost"}
           disabled={!loggedIn}
-          className="text-gray-600 transition-colors duration-200 hover:text-rose-500"
+          className="text-muted-foreground transition-colors duration-200 hover:text-destructive"
           onClick={handleLike}
         >
-          <Heart className={liked ? "fill-red-500 text-red-500" : undefined} />
+          <Heart
+            className={
+              liked ? "fill-destructive text-destructive" : undefined
+            }
+          />
           {likesCount} {likesCount !== 1 ? tCommon("likes") : tCommon("like")}
         </Button>
-        <div className="flex items-center text-sm text-gray-400">
+        <div className="text-muted-foreground flex items-center text-sm">
           <MessageCircle className="h-4 w-4" />
           <span className="ml-2">
             {post.commentsCount} {post.commentsCount !== 1 ? tCommon("comments") : tCommon("comment")}
@@ -74,7 +78,7 @@ export const PostControls: React.FC<PostProps> = ({ post, embed }) => {
       {embed ? (
         <Button
           variant={"default"}
-          className="hover:text-white"
+          className="hover:text-primary-foreground"
           onClick={handleViewMore}
         >
           {tCommon("viewMore")}
@@ -105,7 +109,7 @@ export const PostSettings: React.FC<{
     <Popover>
       <PopoverTrigger asChild>
         <Button variant={"ghost"} className="h-7 w-7">
-          <Settings className="!h-5 !w-5" />
+          <Settings className="h-5! w-5!" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="flex flex-col items-start justify-center gap-2">

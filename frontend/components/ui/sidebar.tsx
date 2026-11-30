@@ -276,7 +276,7 @@ function SidebarTrigger({
             }}
             {...props}
           >
-            <PanelLeftIcon className="!h-5 !w-5" />
+            <PanelLeftIcon className="h-5! w-5!" />
             <span className="sr-only">Toggle Sidebar</span>
           </Button>
         </TooltipTrigger>
@@ -485,9 +485,9 @@ const sidebarMenuButtonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary-main hover:bg-primary-hover",
+        default: "bg-primary text-primary-foreground hover:bg-primary/90",
         outline:
-          " bg-background hover:!bg-primary-hover shadow-[0_0_0_1px_hsl(var(--sidebar-border))] hover:shadow-[0_0_0_1px_hsl(var(--sidebar-accent))]",
+          "border border-sidebar-border bg-background hover:bg-primary-hover hover:text-primary-foreground",
       },
       size: {
         default: "h-8 text-sm",

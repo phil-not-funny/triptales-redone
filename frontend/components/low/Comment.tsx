@@ -90,7 +90,7 @@ const Comment: React.FC<CommentProps> = ({
   const toggleReply = () => setIsReplying(!isReplying);
 
   const threadLineColor =
-    level % 2 === 0 ? "border-gray-300" : "border-gray-400";
+    level % 2 === 0 ? "border-border" : "border-muted-foreground/50";
 
   return (
     <div className={`relative flex space-x-3 ${level > 0 ? "ml-6" : ""} mt-3`}>
@@ -103,20 +103,20 @@ const Comment: React.FC<CommentProps> = ({
       <div className="flex-1">
         <div
           className={`rounded-lg p-3 ${
-            level % 2 === 0 ? "bg-gray-50" : "bg-gray-100"
-          } border border-gray-200`}
+            level % 2 === 0 ? "bg-muted" : "bg-muted/60"
+          } border-border border`}
         >
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               {isExpandLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin text-gray-500" />
+                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
               ) : (
                 comment.commentsCount > 0 && (
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={toggleExpand}
-                    className="!h-4 !w-4 rounded-full text-gray-500"
+                    className="h-4! w-4! rounded-full text-muted-foreground"
                   >
                     {isExpanded ? (
                       <Minus className="h-4 w-4" />
@@ -128,16 +128,16 @@ const Comment: React.FC<CommentProps> = ({
               )}
               <Link
                 href={`/user/${comment.author.username}`}
-                className="text-sm font-medium text-gray-800 hover:underline"
+                className="text-foreground text-sm font-medium hover:underline"
               >
                 {comment.author.username}
               </Link>
             </div>
-            <span className="text-xs text-gray-500">
+            <span className="text-muted-foreground text-xs">
               {formatDateString(comment.createdAt)}
             </span>
           </div>
-          <p className="mt-1 text-sm text-gray-700">{comment.content}</p>
+          <p className="text-foreground mt-1 text-sm">{comment.content}</p>
         </div>
         <div className="mt-2 flex items-center space-x-4">
           <Button
@@ -145,14 +145,14 @@ const Comment: React.FC<CommentProps> = ({
             size="sm"
             disabled={!loggedIn}
             onClick={handleLike}
-            className="text-gray-600 hover:text-rose-500"
+            className="text-muted-foreground hover:text-destructive"
           >
             <Heart
-              className={`h-4 w-4 ${liked ? "fill-red-500 text-red-500" : ""}`}
+              className={`h-4 w-4 ${liked ? "fill-destructive text-destructive" : ""}`}
             />
             <span className="ml-1 text-xs">{likesCount}</span>
           </Button>
-          <div className="flex items-center text-gray-600">
+          <div className="text-muted-foreground flex items-center">
             <MessageCircle className="h-4 w-4" />
             <span className="ml-1 text-xs">{comment.commentsCount}</span>
           </div>
@@ -161,7 +161,7 @@ const Comment: React.FC<CommentProps> = ({
               variant="ghost"
               size="sm"
               onClick={toggleReply}
-              className="text-gray-600 hover:text-blue-500"
+              className="text-muted-foreground hover:text-primary-dark"
             >
               {tCommon("reply")}
             </Button>
@@ -171,7 +171,7 @@ const Comment: React.FC<CommentProps> = ({
               variant="ghost"
               size="sm"
               onClick={() => handleDeleteComment(comment)}
-              className="text-gray-600 hover:text-red-500"
+              className="text-muted-foreground hover:text-destructive"
             >
               {tCommon("delete")}
             </Button>

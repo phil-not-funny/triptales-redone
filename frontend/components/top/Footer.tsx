@@ -7,10 +7,10 @@ const Footer = async () => {
   const t = await getTranslations("Footer");
 
   return (
-    <footer className="z-10 w-full border-t border-gray-100 bg-gray-50 px-4 py-12 md:px-8">
+    <footer className="border-border bg-muted z-10 w-full border-t px-4 py-12 md:px-8">
       <div className="mx-auto max-w-7xl">
         {/* Top Section */}
-        <div className="flex flex-col items-center justify-between gap-8 border-b border-gray-100 pb-8 md:flex-row md:px-4">
+        <div className="border-border flex flex-col items-center justify-between gap-8 border-b pb-8 md:flex-row md:px-4">
           <div className="flex items-center gap-4">
             <Image
               src={"/images/triptales_full.png"}
@@ -26,25 +26,25 @@ const Footer = async () => {
           <div className="flex flex-row flex-wrap justify-center gap-6 text-right md:flex-col md:gap-8">
             <Link
               href="#"
-              className="hover:text-primary-hover text-sm text-gray-600 transition-colors duration-200"
+              className="text-primary-dark text-sm transition-colors duration-200 hover:text-foreground"
             >
               {t("about")}
             </Link>
             <Link
               href="#"
-              className="hover:text-primary-hover text-sm text-gray-600 transition-colors duration-200"
+              className="text-primary-dark text-sm transition-colors duration-200 hover:text-foreground"
             >
               {t("privacy")}
             </Link>
             <Link
               href="#"
-              className="hover:text-primary-hover text-sm text-gray-600 transition-colors duration-200"
+              className="text-primary-dark text-sm transition-colors duration-200 hover:text-foreground"
             >
               {t("terms")}
             </Link>
             <Link
               href="#"
-              className="hover:text-primary-hover text-sm text-gray-600 transition-colors duration-200"
+              className="text-primary-dark text-sm transition-colors duration-200 hover:text-foreground"
             >
               {t("contact")}
             </Link>
@@ -53,11 +53,11 @@ const Footer = async () => {
 
         {/* Bottom Section */}
         <div className="mt-8 flex flex-col items-center justify-between gap-4 md:flex-row">
-          <p className="text-xs text-gray-600 md:text-sm">
+          <p className="text-muted-foreground text-xs md:text-sm">
             © {new Date().getFullYear()} TripTales. {t("rightsReserved")}
           </p>
           <div className="flex items-center gap-3">
-            <p className="text-xs text-gray-600 md:text-sm">
+            <p className="text-muted-foreground text-xs md:text-sm">
               {t("madeWith")}
               <span className="text-primary-hover mx-1 animate-pulse">❤️</span>
               {t("byTeam")}
@@ -67,7 +67,7 @@ const Footer = async () => {
               <Link
                 href="https://github.com/phil-not-funny/triptales-redone"
                 target="_blank"
-                className="hover:text-primary-hover text-gray-500 transition-colors duration-200"
+                className="text-primary-dark transition-colors duration-200 hover:text-foreground"
               >
                 <svg
                   className="h-5 w-5"
@@ -80,7 +80,7 @@ const Footer = async () => {
             </div>
           </div>
         </div>
-        <p className="text-gray-600 italic text-sm">
+        <p className="text-muted-foreground text-sm italic">
           {t("homepagePictureBy")}{" "}
           <Link
             target="_blank"

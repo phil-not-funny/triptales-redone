@@ -66,7 +66,10 @@ export default function LanguageSwitcher({
       <PopoverTrigger asChild>
         <DynamicButton
           variant="outline"
-          className="w-full justify-start text-gray-600 transition-colors duration-200 hover:bg-gray-100"
+          className={cn(
+            "w-full justify-start transition-colors duration-200",
+            asSideBarItem ? "text-sidebar-foreground" : "text-foreground",
+          )}
           disabled={isChanging}
         >
           <Globe className="mr-3 h-5 w-5" />
@@ -86,7 +89,7 @@ export default function LanguageSwitcher({
               className={cn(
                 "justify-start",
                 currentLocale === language.code
-                  ? "bg-gray-100 font-medium"
+                  ? "bg-accent text-accent-foreground font-medium"
                   : "",
               )}
             >

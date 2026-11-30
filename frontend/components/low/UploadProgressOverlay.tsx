@@ -62,25 +62,25 @@ export function UploadProgressOverlay({
       aria-live="polite"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
     >
-      <div className="w-full max-w-sm space-y-4 rounded-xl bg-white p-6 text-center shadow-xl">
+      <div className="bg-card text-card-foreground w-full max-w-sm space-y-4 rounded-xl p-6 text-center shadow-xl">
         {phase === "done" ? (
-          <CheckCircle2 className="mx-auto h-10 w-10 text-green-600" />
+          <CheckCircle2 className="text-primary-dark mx-auto h-10 w-10" />
         ) : phase === "failed" ? (
           <AlertTriangle className="mx-auto h-10 w-10 text-amber-500" />
         ) : (
-          <Loader2 className="mx-auto h-10 w-10 animate-spin text-gray-500" />
+          <Loader2 className="text-muted-foreground mx-auto h-10 w-10 animate-spin" />
         )}
-        <p className="text-sm font-medium text-gray-800">{message}</p>
+        <p className="text-foreground text-sm font-medium">{message}</p>
         {showBar && (
           <div
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent}
-            className="h-2 w-full overflow-hidden rounded-full bg-gray-200"
+            className="bg-muted h-2 w-full overflow-hidden rounded-full"
           >
             <div
-              className="h-full rounded-full bg-gray-800 transition-all duration-300"
+              className="bg-primary-dark h-full rounded-full transition-all duration-300"
               style={{ width: `${percent}%` }}
             />
           </div>

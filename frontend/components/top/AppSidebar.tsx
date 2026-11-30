@@ -88,8 +88,8 @@ export default function AppSidebar() {
   ];
 
   return (
-    <Sidebar className="border-r border-gray-100 bg-gray-50 text-gray-700">
-      <SidebarHeader className="flex items-center justify-between border-b border-gray-100 px-4 py-6">
+    <Sidebar className="border-sidebar-border bg-sidebar text-sidebar-foreground">
+      <SidebarHeader className="border-sidebar-border flex items-center justify-between border-b px-4 py-6">
         <div className="flex items-center gap-3">
           <Image
             src={"/images/triptales_logo.png"}
@@ -98,7 +98,7 @@ export default function AppSidebar() {
             alt="TripTales Logo"
             className="h-10 w-10 transition-transform duration-300 hover:scale-105"
           />
-          <h1 className="text-xl font-semibold tracking-wide text-gray-800 md:text-2xl">
+          <h1 className="text-sidebar-foreground text-xl font-semibold tracking-wide md:text-2xl">
             TripTales
           </h1>
         </div>
@@ -107,7 +107,7 @@ export default function AppSidebar() {
       <SidebarContent className="py-6">
         {categories.map((category) => (
           <SidebarGroup key={category.title}>
-            <SidebarGroupLabel className="px-4 text-sm font-medium text-gray-500">
+            <SidebarGroupLabel className="text-sidebar-foreground/70 px-4 text-sm font-medium">
               {category.title}
             </SidebarGroupLabel>
             <SidebarContent>
@@ -116,7 +116,7 @@ export default function AppSidebar() {
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton
                       variant={"outline"}
-                      className="w-full justify-start text-gray-600 transition-colors duration-200 hover:bg-gray-100"
+                      className="text-sidebar-foreground w-full justify-start transition-colors duration-200"
                       disabled={item.disabled}
                       asChild
                     >
@@ -132,7 +132,7 @@ export default function AppSidebar() {
           </SidebarGroup>
         ))}
         <SidebarGroup>
-          <SidebarGroupLabel className="px-4 text-sm font-medium text-gray-500">
+          <SidebarGroupLabel className="text-sidebar-foreground/70 px-4 text-sm font-medium">
             {t("language")}
           </SidebarGroupLabel>
           <SidebarContent>
@@ -141,18 +141,18 @@ export default function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       {user && (
-        <SidebarFooter className="border-t border-gray-100 bg-gray-50 px-4 py-6">
+        <SidebarFooter className="border-sidebar-border bg-sidebar border-t px-4 py-6">
           <Link
             href={`/user/${user.username}`}
-            className="flex items-center justify-between rounded-lg p-2 transition-colors duration-150 hover:bg-gray-100"
+            className="flex items-center justify-between rounded-lg p-2 transition-colors duration-150 hover:bg-sidebar-accent"
           >
             <div className="flex items-center gap-3">
               <Avatar user={user} />
               <div>
-                <p className="text-sm font-medium text-gray-800">
+                <p className="text-sidebar-foreground text-sm font-medium">
                   {user.displayName}
                 </p>
-                <p className="text-xs text-gray-500">@{user.username}</p>
+                <p className="text-sidebar-foreground/70 text-xs">@{user.username}</p>
               </div>
             </div>
           </Link>

@@ -32,7 +32,7 @@ const CommentReplyForm: React.FC<CommentReplyFormProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isEmpty) return;
-    return onSubmit(content);
+    onSubmit(content);
   };
 
   return (

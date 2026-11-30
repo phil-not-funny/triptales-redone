@@ -67,9 +67,9 @@ const DynamicPostComments: React.FC<Props> = ({ post }) => {
   }, [post.guid]);
 
   return (
-    <Card className="mx-auto mb-6 rounded-xl border border-gray-100 bg-white p-6 shadow-sm lg:w-2xl">
+    <Card className="border-border mx-auto mb-6 rounded-xl border p-6 shadow-sm lg:w-2xl">
       <CardHeader className="p-0">
-        <h3 className="text-lg font-semibold text-gray-800">{tCommon("comments")}</h3>
+        <h3 className="text-foreground text-lg font-semibold">{tCommon("comments")}</h3>
       </CardHeader>
       <CardContent className="p-0">
         {Boolean(user) && (
@@ -105,7 +105,7 @@ const DynamicPostComments: React.FC<Props> = ({ post }) => {
             ))}
           </div>
         ) : (
-          <p className="mt-6 text-gray-500">{tCommon("noCommentsYet")}</p>
+          <p className="text-muted-foreground mt-6">{tCommon("noCommentsYet")}</p>
         )}
       </CardContent>
     </Card>

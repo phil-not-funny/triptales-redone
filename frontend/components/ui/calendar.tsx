@@ -37,9 +37,9 @@ function Calendar({
         weekday: "text-muted-foreground w-8 rounded-md text-[0.8rem] font-normal",
         week: "mt-2 flex w-full",
         day: "relative p-0 text-center text-sm",
-        range_start: "rounded-l-full bg-green-100",
-        range_middle: "bg-green-100",
-        range_end: "rounded-r-full bg-green-100",
+        range_start: "rounded-l-full bg-primary/20",
+        range_middle: "bg-primary/20",
+        range_end: "rounded-r-full bg-primary/20",
         outside: "text-muted-foreground opacity-50",
         disabled: "text-muted-foreground opacity-40",
         hidden: "invisible",
@@ -93,10 +93,10 @@ function CalendarDayButton({
         buttonVariants({ variant: "ghost" }),
         "size-8 p-0 font-normal",
         modifiers.range_middle || modifiers.preview
-          ? "rounded-none bg-transparent text-green-900 hover:bg-green-200"
+          ? "rounded-none bg-transparent text-primary-dark hover:bg-accent"
           : undefined,
         (isRangeEdge || (modifiers.selected && !isInRange)) &&
-          "rounded-full bg-green-600 text-white hover:bg-green-600 hover:text-white",
+          "rounded-full bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
         modifiers.today && !modifiers.selected && "bg-accent text-accent-foreground",
         className
       )}

@@ -16,10 +16,10 @@ const SearchResultSection: React.FC<SearchResultSectionProps> = ({
   children,
 }) => (
   <section className="w-full">
-    <h2 className="mb-4 flex items-center gap-2 border-b border-gray-100 pb-3 text-xl font-semibold text-gray-800">
-      <Icon className="h-5 w-5 text-gray-500" />
+    <h2 className="text-foreground mb-4 flex items-center gap-2 border-b border-border pb-3 text-xl font-semibold">
+      <Icon className="text-muted-foreground h-5 w-5" />
       {title}
-      <span className="rounded-full bg-gray-100 px-2 py-0.5 text-sm font-medium text-gray-600">
+      <span className="rounded-full bg-muted px-2 py-0.5 text-sm font-medium text-muted-foreground">
         {count}
       </span>
     </h2>

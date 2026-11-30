@@ -50,9 +50,9 @@ export function FormInput<T extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="!gap-1">
+          <FormLabel className="gap-1!">
             {label}
-            {required && <span className="font-semibold text-red-400">*</span>}
+            {required && <span className="text-destructive font-semibold">*</span>}
           </FormLabel>
           <FormControl>
             {type === "date" ? (
@@ -72,7 +72,7 @@ export function FormInput<T extends FieldValues>({
                 commands={commands
                   .getCommands()
                   .filter((i) => i.name !== "image" && i.name !== "comment")}
-                className={cn("leading-relaxed text-gray-700", className)}
+                className={cn("text-foreground leading-relaxed", className)}
                 data-color-mode="light"
                 {...field}
               />

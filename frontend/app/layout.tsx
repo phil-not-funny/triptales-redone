@@ -53,7 +53,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${nunitoSans.variable} ${oswald.variable} ${libreFranklin.variable} ${inter.variable} ${ibmPlexSerif.variable} font-body relative min-h-screen text-gray-800! antialiased`}
+        className={`${nunitoSans.variable} ${oswald.variable} ${libreFranklin.variable} ${inter.variable} ${ibmPlexSerif.variable} font-body relative min-h-screen text-foreground antialiased`}
       >
         <NextIntlClientProvider>
           <div className="h-full w-full">{children}</div>

@@ -22,7 +22,7 @@ export default function RootLayout({
       <AppSidebar />
       <div className="min-h-screen w-full">
         <SidebarTrigger className="fixed top-2 left-2 z-20" />
-        <div className="min-h-screen w-full text-gray-800">{children}</div>
+        <div className="min-h-screen w-full text-foreground">{children}</div>
         <Footer />
       </div>
       <Toaster />
