@@ -92,12 +92,17 @@ namespace Triptales.Webapi.Infrastructure
                                 f.Address.County());
             }).Generate(5).ToList();
 
-            var admin = new User("admin", "admin@triptales.at", "admin", "Administrator", "This is THE REAL Administrator Account.", "Spengergasse", "Vienna")
+            var admin = new User("admin", "admin@triptales.at", "admin", "Administrator", "This is THE REAL Administrator Account of Triptales.", "Spengergasse 5, Vienna, Austria", "Bauerbar")
             {
                 Verified = true,
                 Role = UserRole.Admin
             };
+            var intrexx = new User("intrexx", "admin@intrexx.com", "intrexx", "Intrexx GmbH", "This is the true official real account of Intrexx GmbH", "Eugen-Martin-Straße 2, Freiburg, Germany", null)
+            {
+                Role = UserRole.User
+            };
             Users.Add(admin);
+            Users.Add(intrexx);
             Users.AddRange(users);
             SaveChanges();
 
