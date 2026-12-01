@@ -17,5 +17,7 @@ namespace Triptales.Application.Dtos
                           int CommentsCount,
                           List<PostCommentDto> Comments,
                           bool UserCommented,
-                          List<string> Pictures);
+                          List<string> Pictures,
+                          List<Place> Places,
+                          List<PostRouteDto> Routes);
 }

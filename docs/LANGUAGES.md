@@ -7,7 +7,7 @@ The UI texts live in `frontend/messages/<language>.json` (next-intl). This file 
 | English    | `en.json` | Source, complete    |
 | German     | `de.json` | Complete            |
 | Dutch      | `nl.json` | Complete            |
-| Hungarian  | `hu.json` | 9 keys open, 1 to check |
+| Hungarian  | `hu.json` | 38 keys open, 2 to check |
 
 ## Rules
 
@@ -40,7 +40,37 @@ Missing in `hu.json` (shown in English until translated):
 | `Forms.NewPostForm.upload.saving`     | Saving your post …                                    |
 | `Forms.DayForm.validation.descriptionTooLong` | The description must not be longer than {max, number} characters. |
 | `Sidebar.languageUnavailable`         | Language not available yet                            |
+| `Forms.NewPostForm.places` | Map of the whole trip |
+| `Forms.NewPostForm.validation.placeNameRequired` | Every place needs a name. |
+| `Forms.DayForm.places` | Where were you? |
+| `Forms.DayForm.validation.placeNameRequired` | Every place needs a name. |
+| `Forms.PlacePicker.search` | Search for a place |
+| `Forms.PlacePicker.name` | Name of the place |
+| `Forms.PlacePicker.hint` | Search for a place or click on the map. You can change the name afterwards. |
+| `Forms.PlacePicker.nothingFound` | No places found. |
+| `Forms.PlacePicker.searchFailed` | The search is not available right now. Click on the map instead. |
+| `Forms.RouteForm.label` | Routes (.gpx files, e.g. from Komoot, Bergfex or Garmin) |
+| `Forms.RouteForm.hint` | The line is public, including its start and end. Remove your home from it if necessary. |
+| `Forms.RouteForm.invalid` | The file is not a GPX file with a route. |
+| `Forms.RouteForm.tooLarge` | A route file must not be larger than 10 MB. |
+| `Forms.RouteForm.tooMany` | A post can have up to {max, number} routes. |
+| `Forms.NewPostForm.routes` | Routes of the whole trip (.gpx) |
+| `Forms.PlacePicker.overviewHint` | Everything from your days is already on the map. Search or click here only for places that belong to no single day. |
+| `Map.fullscreen` | Show in full screen |
+| `Map.exitFullscreen` | Leave full screen |
+| `Map.wholeTrip` | Whole trip |
+| `Map.legend` | Places and routes by day |
+| `Map.showOnly` | Show only this on the map |
+| `Map.showAll` | Show everything on the map |
+| `Map.title` | Map |
+| `Map.unavailable` | The map could not be loaded. |
+| `Map.zoomHelp` | Use Ctrl + scroll to zoom the map |
+| `Map.zoomHelpMac` | Use ⌘ + scroll to zoom the map |
+| `Map.moveHelpMobile` | Use two fingers to move the map |
+| `Map.zoomIn` | Zoom in |
+| `Map.zoomOut` | Zoom out |
 
 To check:
 
 - `Footer.on` is still the English `"on"` (in "Homepage Picture by NEOM **on** Unsplash"). Check whether the Hungarian sentence needs a different word or word order.
+- `Forms.NewPostForm.pictureError` and `Forms.NewPostForm.upload.uploading`, `.processing`, `.failed` still say "picture", English now says "file" because routes are uploaded as well.

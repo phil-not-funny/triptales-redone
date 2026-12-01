@@ -43,6 +43,25 @@ namespace Triptales.Application.Tests
         }
 
         [Fact]
+        public void AssignRoutes_WhenDaysChange_ShouldMoveKeptAndReturnUnlisted()
+        {
+            var start = DateOnly.FromDateTime(DateTime.UtcNow);
+            var sut = new Post("Trip", "Trip", new User("author", "author@example.com", "P@ssword1", "Author"), start, start);
+            PostRoute Add(int? day)
+            {
+                var route = new PostRoute("r", "r.gpx", new()) { Guid = Guid.NewGuid(), DayIndex = day };
+                sut.Routes.Add(route);
+                return route;
+            }
+            var (ofPost, ofDay, moved, removed) = (Add(null), Add(0), Add(0), Add(1));
+
+            var unlisted = sut.AssignRoutes(new() { ofPost.Guid }, new() { new() { ofDay.Guid }, new() { moved.Guid } });
+
+            Assert.Equal(new int?[] { null, 0, 1 }, new[] { ofPost, ofDay, moved }.Select(r => r.DayIndex));
+            Assert.Equal(removed, Assert.Single(unlisted));
+        }
+
+        [Fact]
         public void Update_WhenPicturesChange_ShouldKeepOnlyOwnedAndReturnUnused()
         {
             var author = new User("author", "author@example.com", "P@ssword1", "Author");
@@ -52,11 +71,12 @@ namespace Triptales.Application.Tests
             sut.Pictures.Add("Images/post.jpg");
 
             var newDay = new Post.Day("New day", "New", start.AddDays(1)) { Pictures = new() { "Images/day.jpg", "Images/foreign.jpg" } };
-            var unused = sut.Update("New", "New", start, start.AddDays(3), new() { "Images/foreign.jpg" }, new() { newDay });
+            var unused = sut.Update("New", "New", start, start.AddDays(3), new() { "Images/foreign.jpg" }, new() { newDay }, new() { new Place("Salzburg", 47.8, 13.04) });
 
             Assert.Equal("New", sut.Title);
             Assert.Equal(start.AddDays(3), sut.EndDate);
             Assert.Empty(sut.Pictures);
+            Assert.Equal("Salzburg", Assert.Single(sut.Places).Name);
             Assert.Equal(new[] { "Images/day.jpg" }, Assert.Single(sut.Days).Pictures);
             Assert.Equal(new[] { "Images/gone.jpg", "Images/post.jpg" }, unused.OrderBy(p => p));
         }

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,7 @@ namespace Triptales.Repository
             var post = await _db.Posts
                 .Include(p => p.Likes)
                 .Include(p => p.Comments)
+                .Include(p => p.Routes)
                 .FirstOrDefaultAsync(p => p.Guid == guid);
             if (post is null) return false;
 
@@ -37,11 +39,14 @@ namespace Triptales.Repository
             // every dependent has to be removed explicitly before the post itself.
             post.Likes.Clear();
             _db.RemoveRange(post.Days.ToList());
+            var routes = post.Routes.ToList();
+            RemoveRoutes(routes);
             foreach (var comment in post.Comments.ToList())
                 await _comments.RemoveWithDescendants(comment);
 
             _db.Posts.Remove(post);
             await _db.SaveChangesAsync();
+            await DeleteRouteFiles(routes);
             return true;
         }
 
@@ -74,10 +79,11 @@ namespace Triptales.Repository
                 .ThenInclude(c => c.Likes)
             .Include(p => p.Comments)
                 .ThenInclude(c => c.Comments)
+            .Include(p => p.Routes)
             .FirstOrDefaultAsync(p => p.Guid == guid);
 
         public async Task<Post?> GetWithAuthor(Guid guid) =>
-            await _db.Posts.Include(p => p.Author).FirstOrDefaultAsync(p => p.Guid == guid);
+            await _db.Posts.Include(p => p.Author).Include(p => p.Routes).FirstOrDefaultAsync(p => p.Guid == guid);
 
         /// <summary>
         /// Returns up to <paramref name="size"/> posts in random order.
@@ -137,6 +143,28 @@ namespace Triptales.Repository
         {
             foreach (var path in paths)
                 await _fileService.DeleteFile(Path.GetFileName(path));
+        }
+
+        public async Task<bool> UploadRoute(Post post, int? dayIndex, IFormFile gpx)
+        {
+            List<List<double[]>>? segments;
+            using (var stream = gpx.OpenReadStream())
+                segments = GpxParser.Parse(stream);
+            if (segments is null) return false;
+
+            var filename = $"{post.Guid}-{Guid.NewGuid():N}.gpx";
+            await _fileService.UploadRoute(gpx, filename);
+            post.Routes.Add(new PostRoute(Path.GetFileNameWithoutExtension(gpx.FileName), filename, segments) { DayIndex = dayIndex });
+            await _db.SaveChangesAsync();
+            return true;
+        }
+
+        public void RemoveRoutes(List<PostRoute> routes) => _db.RemoveRange(routes);
+
+        public async Task DeleteRouteFiles(IEnumerable<PostRoute> routes)
+        {
+            foreach (var route in routes)
+                await _fileService.DeleteRoute(route.File);
         }
 
         private async Task<string?> StorePicture(UploadPostPictureCmd cmd, string namePrefix)

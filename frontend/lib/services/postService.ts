@@ -85,6 +85,26 @@ const getComment = (guid: string): Promise<PostCommentResponse | null> =>
 const deletePost = (guid: string): Promise<boolean> =>
   succeeds(() => api.delete(`/Post/${guid}`), HttpStatusCode.NoContent);
 
+const uploadFile = (
+  url: string,
+  field: string,
+  file: File,
+  onProgress?: (fraction: number) => void,
+): Promise<boolean> => {
+  const formData = new FormData();
+  formData.append(field, file);
+  return succeeds(() =>
+    api.post(url, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+      onUploadProgress: (event) => {
+        if (event.total) onProgress?.(event.loaded / event.total);
+      },
+    }),
+  );
+};
+
 /**
  * Uploads one picture to a post, or to one of its days when `dayIndex` is
  * given. The picture is appended to the ones already stored.
@@ -97,24 +117,30 @@ const uploadPicture = (
   picture: File,
   dayIndex?: number,
   onProgress?: (fraction: number) => void,
-): Promise<boolean> => {
-  const formData = new FormData();
-  formData.append("Picture", picture);
-  const url =
+): Promise<boolean> =>
+  uploadFile(
     dayIndex === undefined
       ? `/Post/upload/${guid}`
-      : `/Post/upload/${guid}/day/${dayIndex}`;
-  return succeeds(() =>
-    api.post(url, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-      onUploadProgress: (event) => {
-        if (event.total) onProgress?.(event.loaded / event.total);
-      },
-    }),
+      : `/Post/upload/${guid}/day/${dayIndex}`,
+    "Picture",
+    picture,
+    onProgress,
   );
-};
+
+const uploadRoute = (
+  guid: string,
+  route: File,
+  dayIndex?: number,
+  onProgress?: (fraction: number) => void,
+): Promise<boolean> =>
+  uploadFile(
+    dayIndex === undefined
+      ? `/Post/upload/${guid}/route`
+      : `/Post/upload/${guid}/day/${dayIndex}/route`,
+    "Route",
+    route,
+    onProgress,
+  );
 
 const PostService = {
   getRandom,
@@ -128,6 +154,7 @@ const PostService = {
   likeComment,
   getComment,
   uploadPicture,
+  uploadRoute,
 };
 
 export default PostService;

@@ -15,6 +15,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -111,10 +112,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
     app.UseCors("AllowDevServer");
 
-    // The database is recreated on every start in development, so previously uploaded pictures would be orphaned.
+    // The database is recreated on every start in development, so previously uploaded files would be orphaned.
     var imagesPath = Path.Combine(builder.Environment.ContentRootPath, "Images");
     Directory.CreateDirectory(imagesPath);
-    foreach (var file in Directory.EnumerateFiles(imagesPath))
+    var routesPath = Directory.CreateDirectory(Path.Combine(builder.Environment.ContentRootPath, "Routes")).FullName;
+    foreach (var file in Directory.EnumerateFiles(imagesPath).Concat(Directory.EnumerateFiles(routesPath)))
         File.Delete(file);
 
     app.UseStaticFiles(new StaticFileOptions

@@ -19,9 +19,20 @@ namespace Triptales.Webapi.Services
             
         }
 
-        public Task<bool> DeleteFile(string fileName)
+        public Task<bool> DeleteFile(string fileName) => Delete("Images", fileName);
+
+        public Task<bool> DeleteRoute(string fileName) => Delete("Routes", fileName);
+
+        public async Task UploadRoute(IFormFile file, string fileName)
         {
-            string path = Path.Combine(Directory.GetCurrentDirectory(), "Images", fileName);
+            var folder = Directory.CreateDirectory(Path.Combine(Directory.GetCurrentDirectory(), "Routes"));
+            using var stream = new FileStream(Path.Combine(folder.FullName, fileName), FileMode.Create);
+            await file.CopyToAsync(stream);
+        }
+
+        private static Task<bool> Delete(string folder, string fileName)
+        {
+            string path = Path.Combine(Directory.GetCurrentDirectory(), folder, fileName);
             if (File.Exists(path))
             {
                 File.Delete(path);

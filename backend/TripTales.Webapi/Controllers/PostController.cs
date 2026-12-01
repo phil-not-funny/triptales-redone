@@ -17,6 +17,9 @@ namespace Triptales.Controllers
     [Route("api/[controller]")]
     public class PostController : ApiControllerBase
     {
+        private const int MaxRouteRequestSize = 11 * 1024 * 1024;
+        private const int MaxRoutes = 30;
+
         private readonly ModelConversions _modelConversions;
         private readonly PostRepository _repository;
 
@@ -75,10 +78,10 @@ namespace Triptales.Controllers
         {
             var user = await GetAuthenticatedOrDefault();
             if (user is null) return Unauthorized("User not authenticated");
-            var days = cmd.Days.Select(d => new Post.Day(d.Title, d.Description, DateOnly.Parse(d.Date))).ToList();
+            var days = cmd.Days.Select(d => new Post.Day(d.Title, d.Description, DateOnly.Parse(d.Date)) { Places = d.Places ?? [] }).ToList();
             if (!AreDaysValid(days)) return BadRequest("Insert failed! Check if the parameters are correct");
 
-            var post = new Post(cmd.Title, cmd.Description, user, DateOnly.Parse(cmd.StartDate), DateOnly.Parse(cmd.EndDate), days);
+            var post = new Post(cmd.Title, cmd.Description, user, DateOnly.Parse(cmd.StartDate), DateOnly.Parse(cmd.EndDate), days) { Places = cmd.Places ?? [] };
             return await _repository.Insert(post) ? Ok(post.Guid) : BadRequest("Insert failed! Check if the parameters are correct");
         }
 
@@ -115,15 +118,18 @@ namespace Triptales.Controllers
             {
                 if (!DateOnly.TryParse(day.Date, out var date))
                     return BadRequest("Update failed! Check if the parameters are correct");
-                days.Add(new Post.Day(day.Title, day.Description, date) { Pictures = day.Pictures });
+                days.Add(new Post.Day(day.Title, day.Description, date) { Pictures = day.Pictures, Places = day.Places });
             }
 
             if (!AreDaysValid(days)) return BadRequest("Update failed! Check if the parameters are correct");
 
             _repository.RemoveDays(post!);
-            var unused = post!.Update(cmd.Title, cmd.Description, startDate, endDate, cmd.Pictures, days);
+            var removedRoutes = post!.AssignRoutes(cmd.Routes, cmd.Days.Select(d => d.Routes).ToList());
+            _repository.RemoveRoutes(removedRoutes);
+            var unused = post.Update(cmd.Title, cmd.Description, startDate, endDate, cmd.Pictures, days, cmd.Places);
             await _repository.SaveChanges();
             await _repository.DeletePictureFiles(unused);
+            await _repository.DeleteRouteFiles(removedRoutes);
             return NoContent();
         }
 
@@ -151,6 +157,29 @@ namespace Triptales.Controllers
             if (cmd.Picture is null) return BadRequest("No image provided");
 
             return await _repository.UploadDayImage(post, index, cmd) ? Ok() : BadRequest("Upload failed! Please check if you uploaded the right picture");
+        }
+
+        [Authorize]
+        [HttpPost("upload/{guid:Guid}/route")]
+        [RequestSizeLimit(MaxRouteRequestSize)]
+        public Task<IActionResult> UploadRoute(Guid guid, [FromForm] UploadPostRouteCmd cmd) => AddRoute(guid, null, cmd);
+
+        [Authorize]
+        [HttpPost("upload/{guid:Guid}/day/{index:int}/route")]
+        [RequestSizeLimit(MaxRouteRequestSize)]
+        public Task<IActionResult> UploadDayRoute(Guid guid, int index, [FromForm] UploadPostRouteCmd cmd) => AddRoute(guid, index, cmd);
+
+        private async Task<IActionResult> AddRoute(Guid guid, int? dayIndex, UploadPostRouteCmd cmd)
+        {
+            var (post, error) = await GetEditablePost(guid);
+            if (error is not null) return error;
+
+            if (dayIndex < 0 || dayIndex >= post!.Days.Count) return NotFound("Day not found");
+
+            if (cmd.Route is null) return BadRequest("No GPX file provided");
+            if (post!.Routes.Count >= MaxRoutes) return BadRequest("Too many routes");
+
+            return await _repository.UploadRoute(post, dayIndex, cmd.Route) ? Ok() : BadRequest("Upload failed! Please check if you uploaded a valid GPX file");
         }
 
         [HttpGet("random")]
