@@ -34,7 +34,22 @@ export type PostDay = {
   description: string;
   date: string;
   pictures: string[];
+  places: Place[];
+  routes: PostRoute[];
 };
+
+export type Place = {
+  name: string;
+  lat: number;
+  lng: number;
+};
+
+export type RouteLine = {
+  name: string;
+  segments: [number, number][][];
+};
+
+export type PostRoute = RouteLine & Entity;
 
 export type PostComment = {
   author: User;

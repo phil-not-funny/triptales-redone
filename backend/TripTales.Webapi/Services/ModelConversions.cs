@@ -63,12 +63,14 @@ namespace Triptales.Webapi.Services
                 a.EndDate.ToString(),
                 a.CreatedAt.ToString(),
                 a.Likes.Count,
-                a.Days.Select(ToPostDayDto).ToList(),
+                a.Days.Select((d, i) => ToPostDayDto(d, ToPostRouteDtos(a, i))).ToList(),
                 userLiked,
                 a.Comments.Count,
                 a.Comments.Count > 0 ? a.Comments.Select(c => ToPostCommentDto(c, subComments: false)).ToList() : [],
                 userCommented,
-                a.Pictures.ToList());
+                a.Pictures.ToList(),
+                a.Places,
+                ToPostRouteDtos(a, null));
 
         public PostCommentDto ToPostCommentDto(Comment c, bool userLiked = false, bool subComments = true) => new(
                 c.Guid,
@@ -80,8 +82,11 @@ namespace Triptales.Webapi.Services
                 c.Likes.Count,
                 userLiked);
 
-        public PostDayDto ToPostDayDto(Post.Day d) => new(d.Title, d.Description, d.Date.ToString(), d.Pictures.ToList());
+        private static List<PostRouteDto> ToPostRouteDtos(Post a, int? dayIndex) =>
+            a.Routes.Where(r => r.DayIndex == dayIndex).Select(r => new PostRouteDto(r.Guid, r.Name, r.Segments)).ToList();
 
+        public PostDayDto ToPostDayDto(Post.Day d, List<PostRouteDto> routes) => new(d.Title, d.Description, d.Date.ToString(), d.Pictures.ToList(), d.Places, routes);
+      
         public NotificationDto ToNotificationDto(Notification n) => new(
             n.Guid,
             n.Read,

@@ -104,11 +104,12 @@
         "titleRequired": "A title is required",
         "descriptionRequired": "A description is required",
         "dateRangeRequired": "Please pick a start and an end date.",
-        "daysOutsideRange": "At least one day lies outside of the travel period."
+        "daysOutsideRange": "At least one day lies outside of the travel period.",
+        "placeNameRequired": "Every place needs a name."
       },
       "success": "Post created successfully!",
       "error": "Failed to create post!",
-      "pictureError": "Post created, but some pictures could not be uploaded.",
+      "pictureError": "Post created, but some files could not be uploaded.",
       "day": {
         "add": "Add a new Day",
         "addDescription": "You're about to add a new in-detail day to your post.",
@@ -118,18 +119,20 @@
       "dateRange": "Travel period",
       "upload": {
         "creating": "Creating your post …",
-        "uploading": "Uploading picture {current} of {total} …",
-        "processing": "Processing picture {current} of {total} …",
+        "uploading": "Uploading file {current} of {total} …",
+        "processing": "Processing file {current} of {total} …",
         "done": "Done! Your post is published.",
-        "failed": "{count, plural, one {# picture} other {# pictures}} could not be uploaded.",
+        "failed": "{count, plural, one {# file} other {# files}} could not be uploaded.",
         "toPost": "Go to post",
         "saving": "Saving your post …"
       },
       "edit": {
         "success": "Post saved successfully!",
         "error": "Failed to save post!",
-        "pictureError": "Post saved, but some pictures could not be uploaded."
-      }
+        "pictureError": "Post saved, but some files could not be uploaded."
+      },
+      "places": "Map of the whole trip",
+      "routes": "Routes of the whole trip (.gpx)"
     },
     "PictureForm": {
       "button": "Picture",
@@ -150,8 +153,10 @@
         "descriptionRequired": "A description is required",
         "descriptionTooLong": "The description must not be longer than {max, number} characters.",
         "dateRequired": "Please pick a date.",
-        "dateOutsideRange": "The day must be within the travel period."
-      }
+        "dateOutsideRange": "The day must be within the travel period.",
+        "placeNameRequired": "Every place needs a name."
+      },
+      "places": "Where were you?"
     },
     "UserFlavorForm": {
       "username": "Username",
@@ -166,6 +171,21 @@
       },
       "success": "User updated successfully.",
       "error": "Failed to update user."
+    },
+    "PlacePicker": {
+      "search": "Search for a place",
+      "name": "Name of the place",
+      "hint": "Search for a place or click on the map. You can change the name afterwards.",
+      "nothingFound": "No places found.",
+      "searchFailed": "The search is not available right now. Click on the map instead.",
+      "overviewHint": "Everything from your days is already on the map. Search or click here only for places that belong to no single day."
+    },
+    "RouteForm": {
+      "label": "Routes (.gpx files, e.g. from Komoot, Bergfex or Garmin)",
+      "hint": "The line is public, including its start and end. Remove your home from it if necessary.",
+      "invalid": "The file is not a GPX file with a route.",
+      "tooLarge": "A route file must not be larger than 10 MB.",
+      "tooMany": "A post can have up to {max, number} routes."
     }
   },
   "Post": {
@@ -268,5 +288,20 @@
   "Toasts": {
     "fetchPostsError": "Failed to Fetch Posts from Server!",
     "searchError": "Search failed!"
+  },
+  "Map": {
+    "title": "Map",
+    "unavailable": "The map could not be loaded.",
+    "zoomHelp": "Use Ctrl + scroll to zoom the map",
+    "zoomHelpMac": "Use ⌘ + scroll to zoom the map",
+    "moveHelpMobile": "Use two fingers to move the map",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fullscreen": "Show in full screen",
+    "exitFullscreen": "Leave full screen",
+    "wholeTrip": "Whole trip",
+    "legend": "Places and routes by day",
+    "showOnly": "Show only this on the map",
+    "showAll": "Show everything on the map"
   }
 }

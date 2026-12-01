@@ -104,11 +104,12 @@
         "titleRequired": "Een titel is verplicht",
         "descriptionRequired": "Een beschrijving is verplicht",
         "dateRangeRequired": "Kies een start- en einddatum.",
-        "daysOutsideRange": "Minstens één dag ligt buiten de reisperiode."
+        "daysOutsideRange": "Minstens één dag ligt buiten de reisperiode.",
+        "placeNameRequired": "Elke plaats heeft een naam nodig."
       },
       "success": "Bericht succesvol aangemaakt!",
       "error": "Bericht kon niet worden aangemaakt!",
-      "pictureError": "Bericht aangemaakt, maar sommige afbeeldingen konden niet worden geüpload.",
+      "pictureError": "Bericht aangemaakt, maar sommige bestanden konden niet worden geüpload.",
       "day": {
         "add": "Een nieuwe dag toevoegen",
         "addDescription": "U staat op het punt een nieuwe gedetailleerde dag aan uw bericht toe te voegen.",
@@ -118,18 +119,20 @@
       "dateRange": "Reisperiode",
       "upload": {
         "creating": "Bericht wordt aangemaakt …",
-        "uploading": "Foto {current} van {total} wordt geüpload …",
-        "processing": "Foto {current} van {total} wordt verwerkt …",
+        "uploading": "Bestand {current} van {total} wordt geüpload …",
+        "processing": "Bestand {current} van {total} wordt verwerkt …",
         "done": "Klaar! Je bericht is gepubliceerd.",
-        "failed": "{count, plural, one {# foto kon} other {# foto's konden}} niet worden geüpload.",
+        "failed": "{count, plural, one {# bestand kon} other {# bestanden konden}} niet worden geüpload.",
         "toPost": "Naar bericht",
         "saving": "Je bericht wordt opgeslagen …"
       },
       "edit": {
         "success": "Bericht succesvol opgeslagen!",
         "error": "Bericht opslaan mislukt!",
-        "pictureError": "Bericht opgeslagen, maar sommige foto's konden niet worden geüpload."
-      }
+        "pictureError": "Bericht opgeslagen, maar sommige bestanden konden niet worden geüpload."
+      },
+      "places": "Kaart van de hele reis",
+      "routes": "Routes van de hele reis (.gpx)"
     },
     "PictureForm": {
       "button": "Afbeelding",
@@ -150,8 +153,10 @@
         "descriptionRequired": "Een beschrijving is verplicht",
         "descriptionTooLong": "De beschrijving mag niet langer zijn dan {max, number} tekens.",
         "dateRequired": "Kies een datum.",
-        "dateOutsideRange": "De dag moet binnen de reisperiode liggen."
-      }
+        "dateOutsideRange": "De dag moet binnen de reisperiode liggen.",
+        "placeNameRequired": "Elke plaats heeft een naam nodig."
+      },
+      "places": "Waar was je?"
     },
     "UserFlavorForm": {
       "username": "Gebruikersnaam",
@@ -166,6 +171,21 @@
       },
       "success": "Gebruiker succesvol bijgewerkt.",
       "error": "Gebruiker kon niet worden bijgewerkt."
+    },
+    "PlacePicker": {
+      "search": "Zoek een plaats",
+      "name": "Naam van de plaats",
+      "hint": "Zoek een plaats of klik op de kaart. Je kunt de naam daarna aanpassen.",
+      "nothingFound": "Geen plaatsen gevonden.",
+      "searchFailed": "Zoeken is momenteel niet beschikbaar. Klik in plaats daarvan op de kaart.",
+      "overviewHint": "Alles van je dagen staat al op de kaart. Zoek of klik hier alleen voor plaatsen die niet bij één dag horen."
+    },
+    "RouteForm": {
+      "label": "Routes (.gpx-bestanden, bijv. van Komoot, Bergfex of Garmin)",
+      "hint": "De lijn is openbaar, ook het begin en het einde. Verwijder zo nodig je huis eruit.",
+      "invalid": "Het bestand is geen GPX-bestand met een route.",
+      "tooLarge": "Een routebestand mag niet groter zijn dan 10 MB.",
+      "tooMany": "Een bericht kan maximaal {max, number} routes hebben."
     }
   },
   "Post": {
@@ -268,5 +288,20 @@
   "Toasts": {
     "fetchPostsError": "Berichten konden niet van de server worden opgehaald!",
     "searchError": "Zoeken mislukt!"
+  },
+  "Map": {
+    "title": "Kaart",
+    "unavailable": "De kaart kon niet worden geladen.",
+    "zoomHelp": "Gebruik Ctrl + scrollen om te zoomen",
+    "zoomHelpMac": "Gebruik ⌘ + scrollen om te zoomen",
+    "moveHelpMobile": "Gebruik twee vingers om de kaart te verplaatsen",
+    "zoomIn": "Inzoomen",
+    "zoomOut": "Uitzoomen",
+    "fullscreen": "Op volledig scherm tonen",
+    "exitFullscreen": "Volledig scherm verlaten",
+    "wholeTrip": "Hele reis",
+    "legend": "Plaatsen en routes per dag",
+    "showOnly": "Alleen dit op de kaart tonen",
+    "showAll": "Alles op de kaart tonen"
   }
 }

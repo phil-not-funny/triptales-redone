@@ -1,11 +1,12 @@
 import { useCallback, useState } from "react";
 import PostService from "@/lib/services/postService";
 
-/** A picture waiting to be uploaded to a post (or to one of its days). */
+/** A picture or GPX route waiting to be uploaded to a post (or to one of its days). */
 export type UploadJob = {
   file: File;
-  /** Index of the day the picture belongs to; `undefined` for the whole post. */
+  /** Index of the day the file belongs to; `undefined` for the whole post. */
   dayIndex?: number;
+  isRoute?: boolean;
 };
 
 export type UploadProgress = {
@@ -58,19 +59,27 @@ export function usePictureUpload() {
       for (const [index, job] of jobs.entries()) {
         let uploaded = false;
         for (let attempt = 0; attempt < MAX_ATTEMPTS && !uploaded; attempt++) {
-          uploaded = await PostService.uploadPicture(
-            guid,
-            job.file,
-            job.dayIndex,
-            (sent) =>
-              setProgress((prev) => ({
-                ...prev,
-                fraction:
-                  (doneBytes + Math.min(sent, SENT_SHARE) * job.file.size) /
-                  totalBytes,
-                processing: sent >= 1,
-              })),
-          );
+          const onProgress = (sent: number) =>
+            setProgress((prev) => ({
+              ...prev,
+              fraction:
+                (doneBytes + Math.min(sent, SENT_SHARE) * job.file.size) /
+                totalBytes,
+              processing: sent >= 1,
+            }));
+          uploaded = job.isRoute
+            ? await PostService.uploadRoute(
+                guid,
+                job.file,
+                job.dayIndex,
+                onProgress,
+              )
+            : await PostService.uploadPicture(
+                guid,
+                job.file,
+                job.dayIndex,
+                onProgress,
+              );
         }
         if (!uploaded) failed++;
         doneBytes += job.file.size;

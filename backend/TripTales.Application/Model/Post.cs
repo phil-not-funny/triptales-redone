@@ -32,13 +32,15 @@ namespace Triptales.Application.Model
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }
         public List<string> Pictures { get; set; } = new();
+        public List<Place> Places { get; set; } = new();
+        public List<PostRoute> Routes { get; } = new();
         public List<User> Likes { get; } = new();
         public List<Day> Days { get; } = new();
         public List<Comment> Comments { get; } = new();
 
         public bool IsLikedBy(Guid? userGuid) => userGuid is not null && Likes.Any(u => u.Guid == userGuid);
 
-        public List<string> Update(string title, string description, DateOnly startDate, DateOnly endDate, List<string> pictures, List<Day> days)
+        public List<string> Update(string title, string description, DateOnly startDate, DateOnly endDate, List<string> pictures, List<Day> days, List<Place> places)
         {
             var owned = AllPictures().ToHashSet();
 
@@ -46,6 +48,7 @@ namespace Triptales.Application.Model
             Description = description;
             StartDate = startDate;
             EndDate = endDate;
+            Places = places;
             Pictures = pictures.Where(owned.Contains).ToList();
             foreach (var day in days)
                 day.Pictures = day.Pictures.Where(owned.Contains).ToList();
@@ -53,6 +56,16 @@ namespace Triptales.Application.Model
             Days.AddRange(days);
 
             return owned.Except(AllPictures()).ToList();
+        }
+
+        public List<PostRoute> AssignRoutes(List<Guid> ofPost, List<List<Guid>> ofDays)
+        {
+            foreach (var route in Routes)
+            {
+                var day = ofDays.FindIndex(d => d.Contains(route.Guid));
+                route.DayIndex = day < 0 ? null : day;
+            }
+            return Routes.Where(r => r.DayIndex is null && !ofPost.Contains(r.Guid)).ToList();
         }
 
         private IEnumerable<string> AllPictures() => Pictures.Concat(Days.SelectMany(d => d.Pictures));
@@ -64,6 +77,7 @@ namespace Triptales.Application.Model
             public string Description { get; set; } = description;
             public DateOnly Date { get; set; } = date;
             public List<string> Pictures { get; set; } = new();
+            public List<Place> Places { get; set; } = new();
         }
     }
 }

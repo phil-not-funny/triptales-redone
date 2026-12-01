@@ -1,8 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using Bogus;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Triptales.Application.Model;
 using static Triptales.Application.Model.Post;
 
@@ -33,7 +36,11 @@ namespace Triptales.Webapi.Infrastructure
             modelBuilder.Entity<Post>().OwnsMany(p => p.Days, p =>
             {
                 p.HasKey("Id");
+                StoreAsJson(p.Property(d => d.Places));
             });
+            StoreAsJson(modelBuilder.Entity<Post>().Property(p => p.Places));
+            StoreAsJson(modelBuilder.Entity<PostRoute>().Property(r => r.Segments));
+            modelBuilder.Entity<Post>().HasMany(p => p.Routes).WithOne().IsRequired();
 
             modelBuilder.Entity<Comment>(comment =>
             {
@@ -76,6 +83,12 @@ namespace Triptales.Webapi.Infrastructure
                 }
             }
         }
+
+        private static void StoreAsJson<T>(PropertyBuilder<List<T>> property) =>
+            property.HasConversion(
+                list => JsonSerializer.Serialize(list, JsonSerializerOptions.Default),
+                json => JsonSerializer.Deserialize<List<T>>(json, JsonSerializerOptions.Default)!,
+                new ValueComparer<List<T>>((a, b) => ReferenceEquals(a, b), list => list.GetHashCode()));
 
         public void SeedDatabase()
         {
@@ -188,7 +201,7 @@ namespace Triptales.Webapi.Infrastructure
 
             // Fixed post of the admin, so editing/deleting can be tried right after logging in as admin. Easier for testing
             var adminStart = DateOnly.FromDateTime(DateTime.Now).AddDays(-10);
-            Posts.Add(new Post(
+            var salzburg = new Post(
                 title: "Test trip to Salzburg",
                 description: "A **test post** of the admin account. Feel free to edit or delete it.",
                 author: admin,
@@ -196,10 +209,34 @@ namespace Triptales.Webapi.Infrastructure
                 endDate: adminStart.AddDays(2),
                 days: new List<Post.Day>
                 {
-                    new("Arrival", "Train from Vienna, walk through the old town.", adminStart),
-                    new("Fortress", "Hohensalzburg in the morning, Mirabell gardens in the afternoon.", adminStart.AddDays(1)),
-                    new("Return", "Short hike on the Kapuzinerberg, then back home.", adminStart.AddDays(2)),
-                }));
+                    new("Arrival", "Train from Vienna, walk through the old town.", adminStart)
+                    {
+                        Places = new() { new("Salzburg Hauptbahnhof", 47.81304, 13.04589), new("Getreidegasse", 47.80001, 13.04318), new("Salzburger Dom", 47.79785, 13.04662) }
+                    },
+                    new("Fortress", "Hohensalzburg in the morning, Mirabell gardens in the afternoon.", adminStart.AddDays(1))
+                    {
+                        Places = new() { new("Festung Hohensalzburg", 47.79521, 13.0481), new("Schloss Mirabell", 47.80584, 13.04186), new("Stift Nonnberg", 47.79596, 13.05146) }
+                    },
+                    new("Return", "Short hike on the Kapuzinerberg, then back home.", adminStart.AddDays(2))
+                    {
+                        Places = new() { new("Franziskischlössl", 47.80515, 13.05896) }
+                    },
+                });
+            salzburg.Routes.Add(new PostRoute("Kapuzinerberg hike", "", new()
+            {
+                new()
+                {
+                    new[] { 13.04633, 47.80177 }, new[] { 13.04643, 47.80189 }, new[] { 13.04639, 47.80194 }, new[] { 13.04686, 47.80220 },
+                    new[] { 13.04717, 47.80205 }, new[] { 13.04750, 47.80201 }, new[] { 13.04861, 47.80213 }, new[] { 13.04874, 47.80247 },
+                    new[] { 13.04855, 47.80267 }, new[] { 13.04856, 47.80302 }, new[] { 13.04880, 47.80322 }, new[] { 13.04925, 47.80337 },
+                    new[] { 13.04968, 47.80331 }, new[] { 13.05005, 47.80306 }, new[] { 13.05063, 47.80283 }, new[] { 13.05126, 47.80291 },
+                    new[] { 13.05188, 47.80272 }, new[] { 13.05338, 47.80271 }, new[] { 13.05493, 47.80227 }, new[] { 13.05618, 47.80200 },
+                    new[] { 13.05776, 47.80192 }, new[] { 13.05795, 47.80212 }, new[] { 13.05803, 47.80248 }, new[] { 13.05708, 47.80359 },
+                    new[] { 13.05733, 47.80384 }, new[] { 13.05735, 47.80414 }, new[] { 13.05746, 47.80430 }, new[] { 13.05783, 47.80464 },
+                    new[] { 13.05844, 47.80506 }, new[] { 13.05890, 47.80513 },
+                }
+            }) { DayIndex = 2 });
+            Posts.Add(salzburg);
             SaveChanges();
         }
     }

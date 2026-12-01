@@ -104,11 +104,12 @@
         "titleRequired": "Ein Titel ist erforderlich",
         "descriptionRequired": "Eine Beschreibung ist erforderlich",
         "dateRangeRequired": "Bitte wähle Start- und Enddatum aus.",
-        "daysOutsideRange": "Mindestens ein Tag liegt außerhalb des Reisezeitraums."
+        "daysOutsideRange": "Mindestens ein Tag liegt außerhalb des Reisezeitraums.",
+        "placeNameRequired": "Jeder Ort braucht einen Namen."
       },
       "success": "Beitrag erfolgreich erstellt!",
       "error": "Beitrag konnte nicht erstellt werden!",
-      "pictureError": "Beitrag erstellt, aber einige Bilder konnten nicht hochgeladen werden.",
+      "pictureError": "Beitrag erstellt, aber einige Dateien konnten nicht hochgeladen werden.",
       "day": {
         "add": "Einen neuen Tag hinzufügen",
         "addDescription": "Sie sind dabei, einen neuen detaillierten Tag zu Ihrem Beitrag hinzuzufügen.",
@@ -118,18 +119,20 @@
       "dateRange": "Reisezeitraum",
       "upload": {
         "creating": "Beitrag wird erstellt …",
-        "uploading": "Bild {current} von {total} wird hochgeladen …",
-        "processing": "Bild {current} von {total} wird verarbeitet …",
+        "uploading": "Datei {current} von {total} wird hochgeladen …",
+        "processing": "Datei {current} von {total} wird verarbeitet …",
         "done": "Fertig! Dein Beitrag ist veröffentlicht.",
-        "failed": "{count, plural, one {# Bild konnte} other {# Bilder konnten}} nicht hochgeladen werden.",
+        "failed": "{count, plural, one {# Datei konnte} other {# Dateien konnten}} nicht hochgeladen werden.",
         "toPost": "Zum Beitrag",
         "saving": "Dein Beitrag wird gespeichert …"
       },
       "edit": {
         "success": "Beitrag erfolgreich gespeichert!",
         "error": "Beitrag konnte nicht gespeichert werden!",
-        "pictureError": "Beitrag gespeichert, aber einige Bilder konnten nicht hochgeladen werden."
-      }
+        "pictureError": "Beitrag gespeichert, aber einige Dateien konnten nicht hochgeladen werden."
+      },
+      "places": "Karte der ganzen Reise",
+      "routes": "Routen der ganzen Reise (.gpx)"
     },
     "PictureForm": {
       "button": "Bild",
@@ -150,8 +153,10 @@
         "descriptionRequired": "Eine Beschreibung ist erforderlich",
         "descriptionTooLong": "Die Beschreibung darf höchstens {max, number} Zeichen lang sein.",
         "dateRequired": "Bitte wähle ein Datum aus.",
-        "dateOutsideRange": "Der Tag muss innerhalb des Reisezeitraums liegen."
-      }
+        "dateOutsideRange": "Der Tag muss innerhalb des Reisezeitraums liegen.",
+        "placeNameRequired": "Jeder Ort braucht einen Namen."
+      },
+      "places": "Wo warst du?"
     },
     "UserFlavorForm": {
       "username": "Benutzername",
@@ -166,6 +171,21 @@
       },
       "success": "Benutzer erfolgreich aktualisiert.",
       "error": "Benutzer konnte nicht aktualisiert werden."
+    },
+    "PlacePicker": {
+      "search": "Ort suchen",
+      "name": "Name des Ortes",
+      "hint": "Suche einen Ort oder klicke auf die Karte. Den Namen kannst du danach ändern.",
+      "nothingFound": "Keine Orte gefunden.",
+      "searchFailed": "Die Suche ist gerade nicht verfügbar. Klicke stattdessen auf die Karte.",
+      "overviewHint": "Alles aus deinen Tagen ist schon auf der Karte. Suche oder klicke hier nur für Orte, die zu keinem einzelnen Tag gehören."
+    },
+    "RouteForm": {
+      "label": "Routen (.gpx-Dateien, z. B. von Komoot, Bergfex oder Garmin)",
+      "hint": "Die Linie ist öffentlich, auch Start und Ende. Entferne bei Bedarf dein Zuhause daraus.",
+      "invalid": "Die Datei ist keine GPX-Datei mit einer Route.",
+      "tooLarge": "Eine Routendatei darf nicht größer als 10 MB sein.",
+      "tooMany": "Ein Beitrag kann bis zu {max, number} Routen haben."
     }
   },
   "Post": {
@@ -268,5 +288,20 @@
   "Toasts": {
     "fetchPostsError": "Beiträge konnten nicht vom Server abgerufen werden!",
     "searchError": "Suche fehlgeschlagen!"
+  },
+  "Map": {
+    "title": "Karte",
+    "unavailable": "Die Karte konnte nicht geladen werden.",
+    "zoomHelp": "Zum Zoomen Strg + Scrollen verwenden",
+    "zoomHelpMac": "Zum Zoomen ⌘ + Scrollen verwenden",
+    "moveHelpMobile": "Karte mit zwei Fingern bewegen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "fullscreen": "Im Vollbild anzeigen",
+    "exitFullscreen": "Vollbild verlassen",
+    "wholeTrip": "Ganze Reise",
+    "legend": "Orte und Routen nach Tagen",
+    "showOnly": "Nur das auf der Karte zeigen",
+    "showAll": "Alles auf der Karte zeigen"
   }
 }
