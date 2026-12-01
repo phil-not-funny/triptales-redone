@@ -81,5 +81,12 @@ namespace Triptales.Webapi.Services
                 userLiked);
 
         public PostDayDto ToPostDayDto(Post.Day d) => new(d.Title, d.Description, d.Date.ToString(), d.Pictures.ToList());
+
+        public NotificationDto ToNotificationDto(Notification n) => new(
+            n.Guid,
+            n.Read,
+            n.CreatedAt,
+            ToUserPublicSmallDto(n.Causer),
+            n.Type.ToString());
     }
 }
