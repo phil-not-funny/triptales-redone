@@ -74,6 +74,7 @@ export function FormInput<T extends FieldValues>({
                   .filter((i) => i.name !== "image" && i.name !== "comment")}
                 className={cn("text-foreground leading-relaxed", className)}
                 data-color-mode="light"
+                overflow={false}
                 {...field}
               />
             ) : type === "text" ? (
