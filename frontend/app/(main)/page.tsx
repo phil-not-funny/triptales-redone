@@ -15,6 +15,7 @@ export default function Home() {
           height={5760}
           alt="Explore image"
           className="h-auto w-full object-cover"
+          loading="eager"
         />
         <div className="absolute flex translate-y-1/2 flex-col items-center justify-center">
           <h1 className="text-primary-saturated text-3xl font-bold tracking-wider uppercase text-shadow-lg/30 md:text-5xl">
