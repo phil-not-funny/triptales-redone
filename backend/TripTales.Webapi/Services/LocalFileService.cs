@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.Processing;
+using SkiaSharp;
+using System;
 using System.IO;
 using System.Threading.Tasks;
 
@@ -17,7 +16,7 @@ namespace Triptales.Webapi.Services
 
         public LocalFileService()
         {
-            // Constructor logic if needed
+            
         }
 
         public Task<bool> DeleteFile(string fileName)
@@ -35,30 +34,21 @@ namespace Triptales.Webapi.Services
         {
             string path = Path.Combine(Directory.GetCurrentDirectory(), "Images", fileName);
 
-            Image image;
-            try
-            {
-                using var upload = file.OpenReadStream();
-                image = await Image.LoadAsync(upload);
-            }
-            catch (ImageFormatException)
-            {
-                // Not an image we can decode - nothing is written.
+            using var upload = file.OpenReadStream();
+            using var image = SKImage.FromEncodedData(upload);
+            if (image is null) return false;
+
+            var scale = Math.Min(1f, (float)MaxDimension / Math.Max(image.Width, image.Height));
+            using var bitmap = new SKBitmap(new SKImageInfo(
+                Math.Max(1, (int)MathF.Round(image.Width * scale)),
+                Math.Max(1, (int)MathF.Round(image.Height * scale)),
+                SKColorType.Rgba8888, SKAlphaType.Premul, SKColorSpace.CreateSrgb()));
+            if (!image.ScalePixels(bitmap.PeekPixels(), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear)))
                 return false;
-            }
 
-            using (image)
-            {
-                if (image.Width > MaxDimension || image.Height > MaxDimension)
-                    image.Mutate(x => x.Resize(new ResizeOptions
-                    {
-                        Size = new Size(MaxDimension, MaxDimension),
-                        Mode = ResizeMode.Max
-                    }));
-
-                using var stream = new FileStream(path, FileMode.Create);
-                await image.SaveAsJpegAsync(stream, new JpegEncoder { Quality = JpegQuality });
-            }
+            using var jpeg = bitmap.Encode(SKEncodedImageFormat.Jpeg, JpegQuality);
+            using var stream = new FileStream(path, FileMode.Create);
+            await jpeg.AsStream().CopyToAsync(stream);
             return true;
         }
     }
