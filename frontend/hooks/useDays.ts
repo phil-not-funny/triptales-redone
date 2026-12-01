@@ -2,16 +2,21 @@ import { toast } from "sonner";
 import { v4 as uuidv4 } from "uuid";
 import { useState } from "react";
 import { CreatePostRequestDay } from "@/types/RequestTypes";
+import { Place } from "@/types/ModelTypes";
+import { RouteValues } from "@/components/forms/RouteForm";
 import { toDateOnlyString } from "@/lib/utils";
 
 export type NCreatePostRequestDay = CreatePostRequestDay & {
   uuid: string;
+  routes: RouteValues[];
 };
 
 type DayValues = {
   title: string;
   description: string;
   date: Date;
+  places: Place[];
+  routes: RouteValues[];
 };
 
 export function useDays(initial: NCreatePostRequestDay[] = []) {
@@ -27,12 +32,20 @@ export function useDays(initial: NCreatePostRequestDay[] = []) {
     });
   };
 
-  const addDay = ({ title, description, date }: DayValues) => {
+  const addDay = ({
+    title,
+    description,
+    date,
+    places,
+    routes,
+  }: DayValues) => {
     setDays((prev) => {
       const newDay = {
         title,
         description,
         date: toDateOnlyString(date),
+        places,
+        routes,
         uuid: uuidv4(),
       };
       const updatedDays = [...prev, newDay];
@@ -41,13 +54,18 @@ export function useDays(initial: NCreatePostRequestDay[] = []) {
     toast.success("Day added successfully!");
   };
 
-  const editDay = (index: number, { title, description, date }: DayValues) => {
+  const editDay = (
+    index: number,
+    { title, description, date, places, routes }: DayValues,
+  ) => {
     setDays((prev) => {
       const newDays = [...prev];
       newDays[index] = {
         title,
         description,
         date: toDateOnlyString(date),
+        places,
+        routes,
         uuid: newDays[index].uuid,
       };
       return sortDaysByDate(newDays);
@@ -60,7 +78,12 @@ export function useDays(initial: NCreatePostRequestDay[] = []) {
   };
 
   const getDaysForApi = () =>
-    days.map(({ title, description, date }) => ({ title, description, date }));
+    days.map(({ title, description, date, places }) => ({
+      title,
+      description,
+      date,
+      places,
+    }));
 
   return { days, addDay, editDay, removeDay, getDaysForApi };
 }

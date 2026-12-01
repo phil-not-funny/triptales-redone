@@ -1,4 +1,4 @@
-import { Calendar, Verified } from "lucide-react";
+import { Calendar, MapPin, Route, Verified } from "lucide-react";
 import {
   Card,
   CardContent,
@@ -19,6 +19,9 @@ import Avatar from "./Avatar";
 import { PostControls } from "./PostControls";
 import { MarkdownOnly } from "./MarkdownImplementation";
 import { PictureGallery } from "./PictureGallery";
+import { DayBadge } from "./DayBadge";
+import { TripMap } from "./TripMap";
+import { dayColor, toDayGroup, toTripGroup } from "@/lib/trip";
 //import { useTranslations } from 'next-intl/server';
 import { useTranslations } from "next-intl";
 
@@ -41,6 +44,22 @@ export type PostProps = EmbeddedPostProps | FullPostProps;
 const Post: React.FC<PostProps> = ({ post, embed }) => {
   const t = useTranslations("Post");
   const tCommon = useTranslations("Common");
+  const tMap = useTranslations("Map");
+
+  const mapGroups = embed
+    ? []
+    : [
+        toTripGroup(tMap("wholeTrip"), post.places, post.routes),
+        ...post.days.map((day, index) =>
+          toDayGroup(
+            index,
+            `${tCommon("day")} ${index + 1}: ${day.title}`,
+            day.places,
+            day.routes,
+          ),
+        ),
+      ];
+  const hasMap = mapGroups.some((g) => g.places.length + g.routes.length > 0);
 
   return (
     <Card className="border-border mx-auto mb-6 gap-0 overflow-hidden rounded-xl border py-0 shadow-sm transition-shadow duration-300 hover:shadow-md lg:w-2xl">
@@ -102,7 +121,11 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
                 <AccordionItem key={index} value={`day-${index}`}>
                   <AccordionTrigger className="text-left">
                     <div className="flex w-full items-center justify-between">
-                      <span className="text-foreground font-medium">
+                      <span className="text-foreground flex items-center gap-2 font-medium">
+                        <DayBadge
+                          label={String(index + 1)}
+                          color={dayColor(index)}
+                        />
                         {tCommon("day")} {index + 1}: {day.title}
                       </span>
                       <span className="text-muted-foreground text-sm">
@@ -117,10 +140,33 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
                       className="mb-3"
                     />
                     <MarkdownOnly source={day.description} />
+                    {[
+                      { Icon: MapPin, entries: day.places },
+                      { Icon: Route, entries: day.routes },
+                    ].map(
+                      ({ Icon, entries }, i) =>
+                        entries.length > 0 && (
+                          <p
+                            key={i}
+                            className="text-muted-foreground mt-3 flex items-center gap-2 text-sm"
+                          >
+                            <Icon className="text-primary-saturated h-4 w-4 shrink-0" />
+                            {entries.map((entry) => entry.name).join(" · ")}
+                          </p>
+                        ),
+                    )}
                   </AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>
+          </div>
+        )}
+        {hasMap && (
+          <div className="mt-6">
+            <h3 className="text-foreground mb-4 text-lg font-semibold">
+              {tMap("title")}
+            </h3>
+            <TripMap groups={mapGroups} className="h-[28rem]" />
           </div>
         )}
       </CardContent>

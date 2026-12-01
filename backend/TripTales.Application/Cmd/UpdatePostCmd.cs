@@ -1,9 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using Triptales.Application.Model;
 
 namespace Triptales.Application.Cmd
 {
-    public record UpdatePostCmd(string Title, string Description, string StartDate, string EndDate, List<string> Pictures, List<UpdatePostDayCmd> Days);
+    public record UpdatePostCmd(string Title, string Description, string StartDate, string EndDate, List<string> Pictures, List<UpdatePostDayCmd> Days, [MaxLength(50)] List<Place> Places, List<Guid> Routes);
 
-    public record UpdatePostDayCmd(string Title, string Description, string Date, List<string> Pictures);
+    public record UpdatePostDayCmd(string Title, string Description, string Date, List<string> Pictures, [MaxLength(50)] List<Place> Places, List<Guid> Routes);
 
 }

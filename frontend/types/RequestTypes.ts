@@ -1,5 +1,5 @@
 import { hasKeys } from "@/lib/utils";
-import { PostDay } from "./ModelTypes";
+import { Place, PostDay, PostRoute } from "./ModelTypes";
 
 export type LoginRequest = {
   username: string;
@@ -112,6 +112,8 @@ export type PostResponse = {
   comments: PostCommentResponse[];
   userCommented: boolean;
   pictures: string[];
+  places: Place[];
+  routes: PostRoute[];
 };
 
 export type PostResponseSmall = {
@@ -152,6 +154,8 @@ export const isPostResponse = (p: unknown): p is PostResponse =>
     "likesCount",
     "days",
     "pictures",
+    "places",
+    "routes",
     "userLiked",
     "commentsCount",
     "comments",
@@ -159,6 +163,8 @@ export const isPostResponse = (p: unknown): p is PostResponse =>
   ) &&
   Array.isArray(p.days) &&
   Array.isArray(p.pictures) &&
+  Array.isArray(p.places) &&
+  Array.isArray(p.routes) &&
   Array.isArray(p.comments) &&
   p.comments.every(isPostCommentResponse);
 
@@ -208,17 +214,20 @@ export type CreatePostRequest = {
   startDate: string;
   endDate: string;
   days: CreatePostRequestDay[] | [];
+  places: Place[];
 };
 
 export type CreatePostRequestDay = {
   title: string;
   description: string;
   date: string;
+  places: Place[];
 };
 
 export type UpdatePostRequest = Omit<CreatePostRequest, "days"> & {
   pictures: string[];
-  days: (CreatePostRequestDay & { pictures: string[] })[];
+  routes: string[];
+  days: (CreatePostRequestDay & { pictures: string[]; routes: string[] })[];
 };
 
 export type CommentPostRequest = {

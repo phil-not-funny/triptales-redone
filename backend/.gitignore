@@ -122,4 +122,5 @@ src/.vs/config/applicationhost.config
 .idea/
 
 Images
+/TripTales.Webapi/Routes
 .env

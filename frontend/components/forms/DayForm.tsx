@@ -1,10 +1,10 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { Form } from "../ui/form";
+import { Form, FormField, FormItem, FormLabel, FormMessage } from "../ui/form";
 import { Button } from "../ui/button";
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -15,6 +15,10 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { FormInput } from "../low/FormInput";
+import { haveNames, PlacePicker } from "./PlacePicker";
+import { RouteForm, RouteValues } from "./RouteForm";
+import { Place } from "@/types/ModelTypes";
+import { MapGroup, toDayGroup } from "@/lib/trip";
 import { useTranslations } from "next-intl";
 
 // This is the limit for the Post.Day.description attribute in the database.
@@ -24,10 +28,15 @@ type DayFormValues = {
   title: string;
   description: string;
   date: Date;
+  places: Place[];
+  routes: RouteValues[];
 };
 
 interface DayFormProps {
   onSubmit: (values: DayFormValues) => void;
+  index: number;
+  groups: MapGroup[];
+  freeRoutes: number;
   defaultValues?: Partial<DayFormValues>;
   children?: React.ReactNode;
   headers?: { title: string; description: string };
@@ -63,11 +72,18 @@ function getDayFormSchema(
       .refine((date) => !maxDate || date <= maxDate, {
         message: t("validation.dateOutsideRange"),
       }),
+    places: z
+      .custom<Place[]>()
+      .refine(haveNames, { message: t("validation.placeNameRequired") }),
+    routes: z.custom<RouteValues[]>(),
   });
 }
 
 export function DayForm({
   onSubmit,
+  index,
+  groups,
+  freeRoutes,
   defaultValues,
   children,
   headers,
@@ -95,8 +111,25 @@ export function DayForm({
 
   const form = useForm<DayFormValues>({
     resolver: zodResolver(daysFormSchema),
-    defaultValues: defaultValues ?? { title: "", description: "" },
+    defaultValues: defaultValues ?? {
+      title: "",
+      description: "",
+      places: [],
+      routes: [],
+    },
   });
+
+  const routes = useWatch({ control: form.control, name: "routes" });
+  const dayName = `${tCommon("day")} ${index + 1}`;
+  const group = useMemo(
+    () => toDayGroup(index, dayName, [], routes),
+    [index, dayName, routes],
+  );
+  const others = useMemo(
+    () => groups.filter((g) => g.key !== group.key),
+    [groups, group.key],
+  );
+  const storedRoutes = defaultValues?.routes?.length ?? 0;
 
   const handleSubmit = form.handleSubmit((values) => {
     onSubmit(values);
@@ -115,7 +148,7 @@ export function DayForm({
           )}
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{finalHeaders.title}</DialogTitle>
           <DialogDescription>{finalHeaders.description}</DialogDescription>
@@ -150,6 +183,33 @@ export function DayForm({
               minDate={minDate}
               maxDate={maxDate}
               required
+            />
+            <FormField
+              control={form.control}
+              name="places"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t("places")}</FormLabel>
+                  <PlacePicker
+                    value={field.value}
+                    onChange={field.onChange}
+                    group={group}
+                    others={others}
+                  />
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="routes"
+              render={({ field }) => (
+                <RouteForm
+                  value={field.value}
+                  onChange={field.onChange}
+                  max={freeRoutes + storedRoutes}
+                />
+              )}
             />
             <DialogFooter
               className={
