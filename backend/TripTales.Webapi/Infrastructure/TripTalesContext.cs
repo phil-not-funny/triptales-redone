@@ -57,11 +57,21 @@ namespace Triptales.Webapi.Infrastructure
                        .WithMany(c => c.Comments);
             });
 
+            // NotificationContext shouldnt be its own table
+            modelBuilder.Entity<Notification>(notification => notification.OwnsOne(n => n.Context, context =>
+            {
+                context.HasOne(c => c.Causer).WithMany().HasForeignKey("CauserId");
+                context.HasOne(c => c.Post).WithMany().HasForeignKey("PostId");
+                context.HasOne(c => c.Comment).WithMany().HasForeignKey("CommentId");
+            }));
+
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
-                // ON DELETE RESTRICT instead of ON DELETE CASCADE
+                // Restrict non-owned relationships; owned entities follow their owner's lifecycle.
                 foreach (var key in entityType.GetForeignKeys())
-                    key.DeleteBehavior = DeleteBehavior.Restrict;
+                    key.DeleteBehavior = key.IsOwnership
+                        ? DeleteBehavior.Cascade
+                        : DeleteBehavior.Restrict;
 
                 foreach (var prop in entityType.GetDeclaredProperties())
                 {
@@ -238,7 +248,8 @@ namespace Triptales.Webapi.Infrastructure
                     new[] { 13.05733, 47.80384 }, new[] { 13.05735, 47.80414 }, new[] { 13.05746, 47.80430 }, new[] { 13.05783, 47.80464 },
                     new[] { 13.05844, 47.80506 }, new[] { 13.05890, 47.80513 },
                 }
-            }) { DayIndex = 2 });
+            })
+            { DayIndex = 2 });
             Posts.Add(salzburg);
             SaveChanges();
         }

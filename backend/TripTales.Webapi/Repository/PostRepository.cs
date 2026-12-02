@@ -17,12 +17,14 @@ namespace Triptales.Repository
         private readonly TripTalesContext _db;
         private readonly CommentRepository _comments;
         private readonly IFileService _fileService;
+        private readonly NotificationRepository _notifRepository;
 
-        public PostRepository(TripTalesContext db, CommentRepository comments, IFileService fileService)
+        public PostRepository(TripTalesContext db, CommentRepository comments, IFileService fileService, NotificationRepository notificationRepository)
         {
             _db = db;
             _comments = comments;
             _fileService = fileService;
+            _notifRepository = notificationRepository;
         }
 
         public async Task<bool> Delete(Guid guid)
@@ -114,6 +116,10 @@ namespace Triptales.Repository
         public async Task ToggleLike(Post post, User user)
         {
             post.Likes.Toggle(user);
+            
+            bool isLiked = post.Likes.Contains(user);
+            await _notifRepository.SyncNotification(isLiked, new(post.Author, Notification.NotificationType.POST_LIKE, NotificationContext.ForPost(post, user)));
+
             await _db.SaveChangesAsync();
         }
 

@@ -11,9 +11,12 @@ namespace Triptales.Repository
     public class CommentRepository : ICrudRepository<Comment>
     {
         private readonly TripTalesContext _db;
-        public CommentRepository(TripTalesContext db)
+        private readonly NotificationRepository _notifRepository;
+
+        public CommentRepository(TripTalesContext db, NotificationRepository notificationRepository)
         {
             _db = db;
+            _notifRepository = notificationRepository;
         }
 
         public async Task<bool> Delete(Guid guid)
@@ -73,10 +76,18 @@ namespace Triptales.Repository
             await _db.SaveChangesAsync();
         }
 
-        public Task<bool> Insert(Comment entity)
+        public async Task<bool> Insert(Comment entity)
         {
             _db.Comments.Add(entity);
-            return _db.SaveChangesAsync().ContinueWith(t => t.Result > 0);
+            bool success = await _db.SaveChangesAsync().ContinueWith(t => t.Result > 0);
+            if (success)
+            {
+                if (entity.Post is not null)
+                    await _notifRepository.Insert(new(entity.Post.Author, Notification.NotificationType.POST_COMMENT, NotificationContext.ForPostComment(entity, entity.Author)));
+                else if (entity.Parent is not null)
+                    await _notifRepository.Insert(new(entity.Parent.Author, Notification.NotificationType.COMMENT_REPLY, NotificationContext.ForCommentReply(entity, entity.Author)));
+            }
+            return success;
         }
 
         public Task<bool> Update(Comment entity)

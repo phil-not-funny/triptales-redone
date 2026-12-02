@@ -6,5 +6,6 @@ using System.Threading.Tasks;
 
 namespace Triptales.Application.Dtos
 {
-    public record NotificationDto(Guid Guid, bool Read, DateTime CreatedAt, UserPublicSmallDto Causer, string Type);
+    public record NotificationDto(Guid Guid, bool Read, DateTime CreatedAt, string Type, NotificationContextDto Context);
+    public record NotificationContextDto(UserPublicSmallDto? Causer, PostSmallDto? Post, PostCommentDto? Comment);
 }

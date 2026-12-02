@@ -61,7 +61,10 @@ namespace Triptales.Repository
         public async Task ToggleFollow(User follower, User target)
         {
             follower.Following.Toggle(target);
-            await _notifRepository.Insert(new Notification(target, follower, Notification.NotificationType.FOLLOW));
+
+            bool isFollowing = follower.Following.Contains(target);
+            await _notifRepository.SyncNotification(isFollowing, new(target, Notification.NotificationType.FOLLOW, NotificationContext.ForCauser(follower)));
+
             await _db.SaveChangesAsync();
         }
 
@@ -75,6 +78,7 @@ namespace Triptales.Repository
             if (user is null) return false;
 
             user.Verified = verified;
+            await _notifRepository.Insert(new(user, verified ? Notification.NotificationType.VERIFY : Notification.NotificationType.NO_VERIFY, new()));
             await _db.SaveChangesAsync();
             return true;
         }

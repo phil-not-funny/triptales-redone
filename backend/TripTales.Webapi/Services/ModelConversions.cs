@@ -86,12 +86,17 @@ namespace Triptales.Webapi.Services
             a.Routes.Where(r => r.DayIndex == dayIndex).Select(r => new PostRouteDto(r.Guid, r.Name, r.Segments)).ToList();
 
         public PostDayDto ToPostDayDto(Post.Day d, List<PostRouteDto> routes) => new(d.Title, d.Description, d.Date.ToString(), d.Pictures.ToList(), d.Places, routes);
-      
+
         public NotificationDto ToNotificationDto(Notification n) => new(
             n.Guid,
             n.Read,
             n.CreatedAt,
-            ToUserPublicSmallDto(n.Causer),
-            n.Type.ToString());
+            n.Type.ToString(),
+            ToNotificationContextDro(n.Context));
+
+        public NotificationContextDto ToNotificationContextDro(NotificationContext c) => new(
+            c.Causer is not null ? ToUserPublicSmallDto(c.Causer) : null,
+            c.Post is not null ? ToPostSmallDto(c.Post) : null,
+            c.Comment is not null ? ToPostCommentDto(c.Comment) : null);
     }
 }

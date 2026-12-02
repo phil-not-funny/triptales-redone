@@ -26,23 +26,23 @@ namespace Triptales.Repository
             return true;
         }
 
-        public Task<List<Notification>> GetAll() => 
-            _db.Notifications
-            .Include(n => n.Recipient)
-            .Include(n => n.Causer)
+        public Task<List<Notification>> GetAll() =>
+            IncludeAll(_db.Notifications)
             .ToListAsync();
 
         public Task<List<Notification>> GetForUser(Guid guid) =>
-            _db.Notifications
-            .Include(n => n.Recipient)
-            .Include(n => n.Causer)
+            IncludeAll(_db.Notifications)
             .Where(n => n.Recipient.Guid == guid)
             .ToListAsync();
 
-        public Task<Notification?> GetFromGuid(Guid guid) => 
+        public Task<int> GetCountForUser(Guid guid) =>
             _db.Notifications
             .Include(n => n.Recipient)
-            .Include(n => n.Causer)
+            .Where(n => n.Recipient.Guid == guid)
+            .CountAsync();
+
+        public Task<Notification?> GetFromGuid(Guid guid) =>
+            IncludeAll(_db.Notifications)
             .FirstOrDefaultAsync(n => n.Guid == guid);
 
         public Task<bool> Insert(Notification entity)
@@ -51,10 +51,57 @@ namespace Triptales.Repository
             return _db.SaveChangesAsync().ContinueWith(t => t.Result > 0);
         }
 
+        public async Task<bool> ExistsSimilar(Notification entity)
+        {
+            var userNotifications = await GetForUser(entity.Recipient.Guid);
+            return userNotifications.Any(n => n.Equals(entity));
+        }
+
+        public async Task<Guid?> GetSimilar(Notification entity)
+        {
+            var userNotifications = await GetForUser(entity.Recipient.Guid);
+            return userNotifications.FirstOrDefault(n => n.Equals(entity))?.Guid;
+        }
+
+        public async Task<bool> TryInsert(Notification entity)
+        {
+            if (!await ExistsSimilar(entity))
+                return await Insert(entity);
+            else
+                return false;
+        }
+
+        public async Task<bool> TryDelete(Notification entity)
+        {
+            var similar = await GetSimilar(entity);
+            if (similar.HasValue)
+                return await Delete(similar.Value);
+            return false;
+        }
+
+        /// <summary>
+        /// Syncs a current Notification with the given condition
+        /// </summary>
+        /// <param name="condition">true = TryInsert; false = TryDelete</param>
+        /// <param name="entity"></param>
+        public async Task SyncNotification(bool condition, Notification entity)
+        {
+            if (condition)
+                await TryInsert(entity);
+            else
+                await TryDelete(entity);
+        }
+
         public Task<bool> Update(Notification entity)
         {
             _db.Notifications.Update(entity);
             return _db.SaveChangesAsync().ContinueWith(t => t.Result > 0);
         }
+
+        private static IQueryable<Notification> IncludeAll(IQueryable<Notification> query) =>
+            query.Include(n => n.Recipient)
+                 .Include(n => n.Context.Causer)
+                 .Include(n => n.Context.Post)
+                 .Include(n => n.Context.Comment);
     }
 }
