@@ -113,6 +113,7 @@ export const UserProfileWithBanner = async ({
             src={bannerImage}
             alt="User Banner"
             fill
+            sizes="(max-width: 768px) 100vw, 768px"
             className="h-full w-full rounded-none object-cover lg:rounded-t-lg"
             priority
           />
