@@ -29,6 +29,9 @@ namespace Triptales.Webapi.Infrastructure
             modelBuilder.Entity<Comment>().HasMany(c => c.Likes)
                 .WithMany(u => u.LikedPostComments)
                 .UsingEntity(j => j.ToTable("PostCommentLikes"));
+            modelBuilder.Entity<User>().HasMany(u => u.Following)
+                .WithMany()
+                .UsingEntity(j => j.ToTable("UserFollows"));
             modelBuilder.Entity<Post>().HasOne(p => p.Author)
                 .WithMany(u => u.Posts);
             modelBuilder.Entity<Comment>().HasOne(c => c.Author)

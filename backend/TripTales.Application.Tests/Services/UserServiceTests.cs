@@ -60,15 +60,18 @@ namespace Triptales.Application.Tests.Services
         {
             var target = new User("target", "target@example.com", "P@ssword1", "Target");
             var follower = new User("follower", "follower@example.com", "P@ssword2", "Follower");
+            var follower2 = new User("follower2", "follower2@example.com", "P@ssword3", "Follower 2");
             follower.Following.Add(target);
+            follower2.Following.Add(target);
 
-            _db.Users.AddRange(target, follower);
+            _db.Users.AddRange(target, follower, follower2);
             _db.SaveChanges();
 
             var actual = _sut.GetFollowers(target.Guid);
 
-            Assert.Single(actual);
-            Assert.Equal(follower.Username, actual[0].Username);
+            Assert.Equal(
+                new[] { follower.Username, follower2.Username },
+                actual.Select(u => u.Username).OrderBy(n => n));
         }
 
         [Fact]
