@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Triptales.Application.Cmd;
 using Triptales.Application.Dtos;
+using Triptales.Application.Model;
 using Triptales.Repository;
 using Triptales.Webapi.Services;
 
@@ -38,7 +39,7 @@ namespace Triptales.Webapi.Controllers
             if (!_service.IsUserValid(user, out var userCreated, out var results))
                 return BadRequest(results);
 
-            return await _repo.Insert(userCreated) ? Ok() : BadRequest("Register failed! Check for invaild credentials");
+            return await _repo.Insert(userCreated) ? Session(userCreated) : BadRequest("Register failed! Check for invaild credentials");
         }
 
         [HttpPost("login")]
@@ -46,12 +47,14 @@ namespace Triptales.Webapi.Controllers
         {
             var user = await _repo.FindByUsername(credentials.Username);
             if (user is null || !user.CheckPassword(credentials.Password)) return BadRequest("The given password and username combination does not exist.");
-            return Ok(new
-            {
-                token = _tokenService.Generate(user),
-                user = _modelConversions.ToUserPrivateDto(user)
-            });
+            return Session(user);
         }
+
+        private OkObjectResult Session(User user) => Ok(new
+        {
+            token = _tokenService.Generate(user),
+            user = _modelConversions.ToUserPrivateDto(user)
+        });
 
         [Authorize]
         [HttpGet("me")]
