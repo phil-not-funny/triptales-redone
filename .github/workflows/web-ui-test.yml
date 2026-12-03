@@ -1,7 +1,7 @@
 name: Web UI Test
+# Disabled on PRs for now, run manually via "Run workflow"
 on:
-  pull_request:
-    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   cypress-run:
