@@ -62,7 +62,9 @@
     "writeReply": "Write a reply...",
     "pickDate": "Pick a Date",
     "pickDateRange": "Pick a date range",
-    "daysCount": "{count, plural, one {# day} other {# days}}"
+    "daysCount": "{count, plural, one {# day} other {# days}}",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "Forms": {
     "LoginForm": {

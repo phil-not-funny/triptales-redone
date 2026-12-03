@@ -7,7 +7,7 @@ The UI texts live in `frontend/messages/<language>.json` (next-intl). This file 
 | English    | `en.json` | Source, complete    |
 | German     | `de.json` | Complete            |
 | Dutch      | `nl.json` | Complete            |
-| Hungarian  | `hu.json` | 38 keys open, 2 to check |
+| Hungarian  | `hu.json` | 40 keys open, 2 to check |
 
 ## Rules
 
@@ -69,6 +69,8 @@ Missing in `hu.json` (shown in English until translated):
 | `Map.moveHelpMobile` | Use two fingers to move the map |
 | `Map.zoomIn` | Zoom in |
 | `Map.zoomOut` | Zoom out |
+| `Common.showPassword` | Show password |
+| `Common.hidePassword` | Hide password |
 
 To check:
 

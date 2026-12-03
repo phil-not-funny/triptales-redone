@@ -115,7 +115,7 @@ export function RegisterForm() {
     setLoading(false);
     if (response.status === 200) {
       toast.success(t("success"));
-      router.push("/landing/login");
+      router.push("/");
     } else {
       toast.error(response.message);
     }
