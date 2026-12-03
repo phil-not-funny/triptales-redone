@@ -10,6 +10,24 @@ This Project predates the major ai coding agents, so enjoy the hand-crafted code
 
 ---
 
+## Languages
+
+The UI is available in English, German, Dutch and Hungarian. The texts live in `frontend/messages/<language>.json`, `en.json` is the source.
+
+- **New or changed text in a feature:** only edit `en.json`. Missing translations are shown in English, nothing breaks.
+- **What is open:** every PR touching the texts gets a job summary (workflow `Translations`) listing per language the missing keys and the keys whose English text changed. Locally: `node scripts/i18n/check.mjs` in `frontend/`.
+- **Translating and reviewing:** start the translation tool in `frontend/` (no `npm install` needed):
+
+  ```
+  npm run translate
+  ```
+
+  It opens a page on [http://localhost:3100](http://localhost:3100) to translate missing texts and confirm or fix translations whose English text changed. Commit the changed files and open a PR.
+
+Full guide for developers and translators: [docs/LANGUAGES.md](./docs/LANGUAGES.md).
+
+---
+
 ## Setup
 
 How much are you expecting to see here.
@@ -69,10 +87,6 @@ The backend will be available by default at [http://localhost:5001](http://local
 To use swagger, go to [http://localhost:5001/swagger/index.html](http://localhost:5001/swagger/index.html).
 
 ---
-
-## Languages
-
-The UI is available in English, German, Dutch and Hungarian. What is still missing per language is tracked in [LANGUAGES.md](./LANGUAGES.md).
 
 ## Technologies
 

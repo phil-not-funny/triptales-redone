@@ -1,0 +1,33 @@
+name: Translations
+
+# Lists missing and changed translations per language in the job summary.
+# Never fails on open translations, it only marks them (see docs/LANGUAGES.md).
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - frontend/messages/**
+      - frontend/scripts/i18n/**
+      - .github/workflows/translations.yml
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Test translation scripts
+        run: node --test scripts/i18n/lib.test.mjs
+        working-directory: ./frontend
+
+      - name: Check translations
+        run: node scripts/i18n/check.mjs
+        working-directory: ./frontend
