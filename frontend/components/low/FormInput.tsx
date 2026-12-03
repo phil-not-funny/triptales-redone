@@ -10,6 +10,7 @@ import {
 import { DatePicker } from "../ui/datepicker";
 import { DateRangePicker } from "../ui/daterangepicker";
 import { Input } from "../ui/input";
+import { PasswordInput } from "./PasswordInput";
 import { HTMLInputTypeAttribute } from "react";
 import { Textarea } from "../ui/textarea";
 import { cn } from "@/lib/utils";
@@ -76,6 +77,12 @@ export function FormInput<T extends FieldValues>({
                 data-color-mode="light"
                 overflow={false}
                 {...field}
+              />
+            ) : type === "text" && textType === "password" ? (
+              <PasswordInput
+                {...field}
+                placeholder={placeholder}
+                className={className}
               />
             ) : type === "text" ? (
               <Input
