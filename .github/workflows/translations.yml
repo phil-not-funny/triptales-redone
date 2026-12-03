@@ -1,7 +1,7 @@
 name: Translations
 
-# Lists missing and changed translations per language in the job summary.
-# Never fails on open translations, it only marks them (see docs/LANGUAGES.md).
+# Posts a table of missing and changed translations per language as a PR comment (and in the job summary).
+# Never fails on open translations, it only reports them (see docs/LANGUAGES.md).
 on:
   pull_request:
     branches:
@@ -11,16 +11,20 @@ on:
       - frontend/scripts/i18n/**
       - .github/workflows/translations.yml
 
+permissions:
+  contents: read
+  pull-requests: write
+
 jobs:
   check:
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: "22"
 
@@ -29,5 +33,16 @@ jobs:
         working-directory: ./frontend
 
       - name: Check translations
-        run: node scripts/i18n/check.mjs
+        run: |
+          node scripts/i18n/check.mjs
+          cp "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/translations.md"
         working-directory: ./frontend
+
+      # Updates its own comment instead of adding a new one per push.
+      # shortcut: edits the last comment of github-actions, fine while no other workflow comments on PRs.
+      - name: Comment on pull request
+        # PRs from forks only get a read-only token
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        run: gh pr comment "${{ github.event.pull_request.number }}" --edit-last --create-if-none --body-file "$RUNNER_TEMP/translations.md"
+        env:
+          GH_TOKEN: ${{ github.token }}

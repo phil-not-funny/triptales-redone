@@ -11,13 +11,15 @@ if (process.argv.includes('--stamp-new')) {
 }
 
 const { en, languages } = load();
+const names = new Intl.DisplayNames(['en'], { type: 'language' });
 const cell = (text) => String(text ?? '').replace(/\|/g, '\\|').replace(/</g, '&lt;').replace(/\n/g, ' ');
 
-let summary = '## Translations\n\n| Language | Missing | Needs review |\n| --- | --- | --- |\n';
+let summary = '## Translations\n\n| Language | Missing | Needs review |\n| --- | ---: | ---: |\n';
 let details = '';
 
 for (const [code, { missing, review, basis }] of Object.entries(languages)) {
-  summary += `| \`${code}\` | ${missing.length} | ${review.length} |\n`;
+  const done = missing.length + review.length === 0;
+  summary += `| ${done ? '✅' : '📝'} ${names.of(code)} (\`${code}\`) | ${missing.length} | ${review.length} |\n`;
   console.log(`${code}: ${missing.length} missing, ${review.length} need review`);
 
   if (missing.length) {
@@ -31,11 +33,12 @@ for (const [code, { missing, review, basis }] of Object.entries(languages)) {
     review.forEach((key) => console.log(`  review   ${key}`));
   }
 
-  if (missing.length || review.length) {
-    console.log(`::warning file=frontend/messages/${code}.json::${code}: ${missing.length} missing, ${review.length} need review`);
+  // Missing translations are normal (the app shows English), only changed English texts get an annotation.
+  if (review.length) {
+    console.log(`::warning file=frontend/messages/${code}.json::${code}: ${review.length} translation(s) need review because the English text changed`);
   }
 }
 
 summary += details;
-summary += '\nTranslate or confirm them locally with `node scripts/i18n/translate.mjs` (in `frontend/`).\n';
+summary += '\nMissing keys are shown in English until translated. Translate or confirm them with `npm run translate` in `frontend/`, see `docs/LANGUAGES.md`.\n';
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);

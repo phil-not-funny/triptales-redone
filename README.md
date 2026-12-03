@@ -15,7 +15,7 @@ This Project predates the major ai coding agents, so enjoy the hand-crafted code
 The UI is available in English, German, Dutch and Hungarian. The texts live in `frontend/messages/<language>.json`, `en.json` is the source.
 
 - **New or changed text in a feature:** only edit `en.json`. Missing translations are shown in English, nothing breaks.
-- **What is open:** every PR touching the texts gets a job summary (workflow `Translations`) listing per language the missing keys and the keys whose English text changed. Locally: `node scripts/i18n/check.mjs` in `frontend/`.
+- **What is open:** every PR touching the texts gets a comment (workflow `Translations`) with a table per language: missing keys and keys whose English text changed. Locally: `node scripts/i18n/check.mjs` in `frontend/`.
 - **Translating and reviewing:** start the translation tool in `frontend/` (no `npm install` needed):
 
   ```
