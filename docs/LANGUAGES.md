@@ -74,7 +74,7 @@ Tips:
 - **Save** and **Still fits** in the tool write the current English text into `basis.json`. That clears the mark.
 - `check.mjs --stamp-new` does the same for every translation without an entry, assuming it was written for the current English text. It never touches existing entries, so real English changes stay marked.
 
-The `Translations` workflow runs `check.mjs` on every pull request that touches `frontend/messages/` or the scripts. It posts a comment on the PR (and updates it on every push) with a table per language: all missing keys with their English text and all keys to review with the old and the new English text. The same table is in the job summary. Missing keys are not a warning, only keys to review get an annotation. It fails only if the scripts themselves break, e.g. on invalid JSON.
+The `Translations` workflow runs `check.mjs` on every pull request that touches `frontend/messages/` or the scripts. It posts a comment on the PR (and updates it on every push) with a table per language: all missing keys with their English text and all keys to review with the old and the new English text. The same table is in the job summary. It creates no warnings and fails only if the scripts themselves break, e.g. on invalid JSON.
 
 | File                                  | Purpose                                     |
 | ------------------------------------- | ------------------------------------------- |

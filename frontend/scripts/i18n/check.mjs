@@ -32,11 +32,6 @@ for (const [code, { missing, review, basis }] of Object.entries(languages)) {
     details += review.map((key) => `| \`${key}\` | ${key in basis ? cell(basis[key]) : '_not recorded_'} | ${cell(en[key])} |`).join('\n') + '\n\n</details>\n';
     review.forEach((key) => console.log(`  review   ${key}`));
   }
-
-  // Missing translations are normal (the app shows English), only changed English texts get an annotation.
-  if (review.length) {
-    console.log(`::warning file=frontend/messages/${code}.json::${code}: ${review.length} translation(s) need review because the English text changed`);
-  }
 }
 
 summary += details;
