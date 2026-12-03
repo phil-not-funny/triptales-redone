@@ -11,7 +11,8 @@
     "newPost": "Új bejegyzés",
     "logout": "Kijelentkezés",
     "userOptions": "Felhasználói beállitások",
-    "language": "Nyelv"
+    "language": "Nyelv",
+    "languageUnavailable": "Nyelv még nem elérhető"
   },
   "Home": {
     "title": "Felfedezés",
@@ -25,7 +26,8 @@
     "postNotFound": "A bejegyzés, amit keresett, nem létezik.",
     "userNotFound": "Nem tudtuk megtalálni a megadott felhasználót",
     "pageNotFound": "A keresett oldal nem létezik",
-    "pleaseLogin": "Jelentkezzen be a folytatáshoz"
+    "pleaseLogin": "Jelentkezzen be a folytatáshoz",
+    "notAllowed": "Ezt a bejegyzést nem szerkesztheted"
   },
   "Common": {
     "submit": "Megerősités",
@@ -60,7 +62,9 @@
     "writeReply": "Választ írni...",
     "pickDate": "Válasszon egy dátumot",
     "pickDateRange": "Válasszon dátumtartományt",
-    "daysCount": "{count, plural, one {# Nap} other {# Nap}}"
+    "daysCount": "{count, plural, one {# Nap} other {# Nap}}",
+    "showPassword": "Jelszó mutatása",
+    "hidePassword": "Jelszó elrejtése"
   },
   "Forms": {
     "LoginForm": {
@@ -102,7 +106,8 @@
         "titleRequired": "Cím megadása kötelező",
         "descriptionRequired": "Leírás megadása kötelező",
         "dateRangeRequired": "Kérjük, válasszon egy kezdő- és záró dátumot.",
-        "daysOutsideRange": "Legalább egy nap kívül esik az utazási időszakon."
+        "daysOutsideRange": "Legalább egy nap kívül esik az utazási időszakon.",
+        "placeNameRequired": "Minden helynek kell egy név."
       },
       "success": "A bejegyzés sikeresen létre lett hozva",
       "error": "A bejegyzés létrehozása nem sikerült!",
@@ -120,8 +125,16 @@
         "processing": "{current} kép feldolgozása {total} közül…",
         "done": "Kész! A bejegyzésed megjelent.",
         "failed": "{count, plural, one {# kép} other {# több kép}} feltöltése nem sikerült",
-        "toPost": "A bejegyzéshez"
-      }
+        "toPost": "A bejegyzéshez",
+        "saving": "Mentjük a bejegyzésed ..."
+      },
+      "edit": {
+        "success": "Bejegyzés sikeresen mentve!",
+        "error": "Bejegyzés mentése sikertelen volt!",
+        "pictureError": "Bejegyzés mentve, de néhány fájlt nem sikerült feltölteni"
+      },
+      "places": "A túra teljes térképe",
+      "routes": "Útvonal a teljes túrárol (.gpx)"
     },
     "PictureForm": {
       "button": "Kép",
@@ -140,9 +153,12 @@
       "validation": {
         "titleRequired": "Cím kötelező",
         "descriptionRequired": "Leírás kötelező",
+        "descriptionTooLong": "A leírás nem lehet hosszab {max, number} betünél.",
         "dateRequired": "Válasszon egy dátumot",
-        "dateOutsideRange": "A napnak az utazási időszakon belül kell lennie."
-      }
+        "dateOutsideRange": "A napnak az utazási időszakon belül kell lennie.",
+        "placeNameRequired": "Minden helynek kell egy név."
+      },
+      "places": "Hol voltál?"
     },
     "UserFlavorForm": {
       "username": "Felhasználónév",
@@ -157,6 +173,21 @@
       },
       "success": "A felhasználo adatai sikeresen frissültek.",
       "error": "A felhasználo frissítése sikertelen volt."
+    },
+    "PlacePicker": {
+      "search": "Keress egy helyet",
+      "name": "A hely neve",
+      "hint": "Keress egy helyet, vagy kattints a térképre. A nevét később is megváltoztathatod.",
+      "nothingFound": "Nem találtunk helyeket",
+      "searchFailed": "A keresés jelenleg nem elérhető. Kattints helyette a térképre.",
+      "overviewHint": "A napjaidhoz tartozó összes hely már szerepel a térképen. Csak azokat a helyeket keresd meg vagy jelöld ki itt, amelyek nem tartoznak egyik naphoz sem."
+    },
+    "RouteForm": {
+      "label": "Túrák (.gpx fájlok, pl. Komoot, Bergfex vagy Garmin-tol)",
+      "hint": "Az útvonal nyilvános, kezdetétöl végéig. Távolítsd el az otthonod helyét, ha szükséges.",
+      "invalid": "A fájl nem egy GPX fájl útvonallal.",
+      "tooLarge": "Az útvonal fájlja nem lehet nagyobb 10 MB-nál.",
+      "tooMany": "A bejegyzésnek maximum {max, number} útvonalja lehet."
     }
   },
   "Post": {
@@ -181,7 +212,8 @@
     "deleteConfirmDescription": "Ezt az akciót nem lehet visszavonni. Ezzel a bejegyzés véglegesen törlődik, és az ahhoz tartozó adatok is eltávolitásra kerülnek a szerverünkről.",
     "permanentlyDelete": "Véglegesen törölni",
     "deleteSuccess": "A bejegyzés sikeresen törölve",
-    "deleteError": "A bejegyzés törlése nem sikerült. Kerjük, próbálja meg később újra."
+    "deleteError": "A bejegyzés törlése nem sikerült. Kerjük, próbálja meg később újra.",
+    "editPost": "Bejegyzés szerkesztése"
   },
   "Comment": {
     "likeError": "Nem sikerült kedvelni a hozzászólást. Kerjük, próbálja meg később újra.",
@@ -252,10 +284,25 @@
     "madeWith": "A TripTales csapat",
     "byTeam": "készítette",
     "homepagePictureBy": "A honlap képét készítette:",
-    "on": "on"
+    "on": "-tol ->"
   },
   "Toasts": {
     "fetchPostsError": "Nem sikerült letölteni a bejegyzéseket a szerverünkről!",
     "searchError": "Keresés sikertelen!"
+  },
+  "Map": {
+    "title": "Térkép",
+    "unavailable": "A térkép betöltése nem sikerült",
+    "zoomHelp": "A térkép nagyításához használd a Ctrl + görgetés kombinációt",
+    "zoomHelpMac": "A térkép nagyításához használd a ⌘ + görgetés",
+    "moveHelpMobile": "Használj két ujjat a térkép mozgatásához",
+    "zoomIn": "Nagyitás",
+    "zoomOut": "Kicsinyítés",
+    "fullscreen": "Teljes képernyős nézet",
+    "exitFullscreen": "Teljes képernyő elhagyása",
+    "wholeTrip": "Egész útvonal",
+    "legend": "Helyek és útvonalak napok szerint",
+    "showOnly": "Csak ezt mutasd a térképen",
+    "showAll": "Mutass mindent a térképen"
   }
 }
