@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TripTales translations</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; --bg: #fafafa; --card: #fff; --line: #e4e4e7; --muted: #71717a; --accent: #2563eb; --warn: #b45309; --warn-bg: #fef3c7; --miss: #b91c1c; --miss-bg: #fee2e2; --ok: #15803d; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #09090b; --card: #18181b; --line: #3f3f46; --muted: #a1a1aa; --accent: #60a5fa; --warn: #fbbf24; --warn-bg: #422006; --miss: #f87171; --miss-bg: #450a0a; --ok: #4ade80; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 1; background: var(--bg); border-bottom: 1px solid var(--line); padding: 12px 24px; }
+  header h1 { font-size: 18px; margin: 0 0 8px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .hint { color: var(--muted); font-size: 13px; margin: 8px 0 0; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card); color: inherit; border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  input[type=search] { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: inherit; min-width: 240px; }
+  main { max-width: 960px; margin: 0 auto; padding: 16px 24px 48px; }
+  .row { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+  .row.missing { border-left: 4px solid var(--miss); }
+  .row.review { border-left: 4px solid var(--warn); }
+  .key { font: 13px ui-monospace, monospace; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+  .badge { font: 600 12px system-ui, sans-serif; border-radius: 4px; padding: 0 6px; }
+  .missing .badge { color: var(--miss); background: var(--miss-bg); }
+  .review .badge { color: var(--warn); background: var(--warn-bg); }
+  .en { margin: 6px 0; }
+  .before { margin: 0 0 6px; color: var(--muted); }
+  .before s { color: var(--muted); }
+  textarea { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: inherit; resize: vertical; }
+  .actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 8px; }
+  .status { color: var(--muted); font-size: 13px; margin-right: auto; }
+  .status.error { color: var(--miss); }
+  .empty { color: var(--ok); text-align: center; padding: 32px; }
+  #saved { display: none; border: 1px solid var(--accent); border-radius: 8px; padding: 8px 12px; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TripTales translations</h1>
+  <div class="bar" id="languages" role="group" aria-label="Language"></div>
+  <div class="bar" style="margin-top:8px">
+    <div class="bar" id="filters" role="group" aria-label="Filter"></div>
+    <input type="search" id="search" placeholder="Search key or text" aria-label="Search key or text">
+  </div>
+  <p class="hint">Keep placeholders like <code>{count}</code> and plural rules like <code>{count, plural, one {…} other {…}}</code> as they are, translate only the words. Ctrl+Enter saves.</p>
+</header>
+<main>
+  <div id="saved" role="status"></div>
+  <div id="list"></div>
+</main>
+<script>
+  const FILTERS = { todo: 'To do', missing: 'Missing', review: 'Needs review', all: 'All' };
+  const names = new Intl.DisplayNames(['en'], { type: 'language' });
+  const drafts = {}; // unsaved edits survive re-rendering, keyed by "language:key"
+  const changed = new Set();
+  let data, language, filter = 'todo';
+
+  function build(tag, props, children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children.filter((c) => c != null));
+    return node;
+  }
+
+  async function request(url, body) {
+    const res = await fetch(url, body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error);
+    return json;
+  }
+
+  function renderBar() {
+    const languages = document.getElementById('languages');
+    languages.replaceChildren(...Object.entries(data.languages).map(([code, l]) =>
+      build('button', { ariaPressed: code === language, onclick: () => { language = code; render(); } },
+        [`${names.of(code)} (${code}) · ${l.missing.length} missing · ${l.review.length} to review`])));
+    const filters = document.getElementById('filters');
+    filters.replaceChildren(...Object.entries(FILTERS).map(([id, label]) =>
+      build('button', { ariaPressed: id === filter, onclick: () => { filter = id; render(); } }, [label])));
+  }
+
+  function renderRow(key) {
+    const l = data.languages[language];
+    const state = l.missing.includes(key) ? 'missing' : l.review.includes(key) ? 'review' : '';
+    const id = `${language}:${key}`;
+    const current = l.translations[key] ?? '';
+    const textarea = build('textarea', { rows: Math.min(6, Math.ceil(data.en[key].length / 90) + 1), value: drafts[id] ?? current, placeholder: 'Not translated yet, the app shows the English text' }, []);
+    textarea.setAttribute('aria-label', `${key} in ${names.of(language)}`);
+    const status = build('span', { className: 'status' }, []);
+    const saveBtn = build('button', { className: 'primary', disabled: !(id in drafts) }, ['Save']);
+    const fitsBtn = state === 'review' ? build('button', { title: 'The translation still matches the new English text' }, ['Still fits']) : null;
+
+    async function submit(value) {
+      saveBtn.disabled = true;
+      if (fitsBtn) fitsBtn.disabled = true;
+      try {
+        data = await request('/api/save', { language, key, value });
+        delete drafts[id];
+        changed.add(language);
+        render();
+      } catch (error) {
+        status.textContent = error.message;
+        status.className = 'status error';
+        saveBtn.disabled = false;
+        if (fitsBtn) fitsBtn.disabled = false;
+      }
+    }
+    textarea.oninput = () => {
+      if (textarea.value === current) delete drafts[id]; else drafts[id] = textarea.value;
+      saveBtn.disabled = !(id in drafts);
+      if (fitsBtn) fitsBtn.disabled = id in drafts;
+    };
+    textarea.onkeydown = (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && id in drafts) submit(drafts[id]); };
+    saveBtn.onclick = () => submit(drafts[id]);
+    if (fitsBtn) { fitsBtn.onclick = () => submit(undefined); fitsBtn.disabled = id in drafts; }
+
+    let before = null;
+    if (state === 'review') {
+      before = key in l.basis
+        ? build('p', { className: 'before' }, ['English before: ', build('s', {}, [l.basis[key]])])
+        : build('p', { className: 'before' }, ['Not confirmed yet against the current English text.']);
+    }
+    return build('div', { className: `row ${state}` }, [
+      build('div', { className: 'key' }, [key, state && build('span', { className: 'badge' }, [state === 'missing' ? 'missing' : 'English changed'])]),
+      before,
+      build('p', { className: 'en' }, [build('strong', {}, ['English: ']), data.en[key]]),
+      textarea,
+      build('div', { className: 'actions' }, [status, fitsBtn, saveBtn]),
+    ]);
+  }
+
+  function render() {
+    renderBar();
+    const l = data.languages[language];
+    const query = document.getElementById('search').value.toLowerCase();
+    const keys = Object.keys(data.en).filter((key) => {
+      const todo = { missing: l.missing.includes(key), review: l.review.includes(key) };
+      if (filter === 'todo' && !todo.missing && !todo.review) return false;
+      if (filter in todo && !todo[filter]) return false;
+      return !query || [key, data.en[key], l.translations[key] ?? ''].some((t) => t.toLowerCase().includes(query));
+    });
+    const list = document.getElementById('list');
+    list.replaceChildren(...(keys.length ? keys.map(renderRow) : [build('p', { className: 'empty' }, ['Nothing to do here.'])]));
+
+    const saved = document.getElementById('saved');
+    saved.style.display = changed.size ? 'block' : 'none';
+    saved.textContent = `Saved to ${[...changed].map((c) => `frontend/messages/${c}.json`).join(', ')} and frontend/scripts/i18n/basis.json. Commit these files and open a pull request.`;
+  }
+
+  document.getElementById('search').oninput = render;
+  request('/api/data').then((json) => {
+    data = json;
+    // start with the language that has the most work
+    language = Object.entries(data.languages).sort(([, a], [, b]) => b.missing.length + b.review.length - a.missing.length - a.review.length)[0][0];
+    render();
+  }).catch((error) => { document.getElementById('list').textContent = `Could not load data: ${error.message}`; });
+</script>
+</body>
+</html>
