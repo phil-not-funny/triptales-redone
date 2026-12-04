@@ -12,11 +12,6 @@ import api, { clearToken, setToken } from "../api";
 import axios, { HttpStatusCode } from "axios";
 import { fetchValidated, succeeds } from "./requestHelpers";
 
-type RegisterClientResponse = {
-  status: HttpStatusCode;
-  message: string;
-};
-
 type LoginClientResponse = {
   status: HttpStatusCode;
   message: string;
@@ -52,23 +47,20 @@ const formatErrorMessage = (data: unknown): string => {
   return String(data);
 };
 
-const register = async (
-  data: RegisterRequest,
-): Promise<RegisterClientResponse> => {
-  try {
-    const response = await api.post("/User/register", data);
-    return {
-      status: response.status,
-      message: "Account created successfully!",
-    };
-  } catch (error) {
-    return toFormattedErrorMessage(error);
-  }
-};
+// Both endpoints answer with { token, user }, so a new account is logged in right away.
+const register = (data: RegisterRequest): Promise<LoginClientResponse> =>
+  startSession("/User/register", data, "Account created successfully!");
 
-const login = async (data: LoginRequest): Promise<LoginClientResponse> => {
+const login = (data: LoginRequest): Promise<LoginClientResponse> =>
+  startSession("/User/login", data, "Login successful!");
+
+const startSession = async (
+  url: string,
+  data: LoginRequest | RegisterRequest,
+  message: string,
+): Promise<LoginClientResponse> => {
   try {
-    const response = await api.post("/User/login", data);
+    const response = await api.post(url, data);
     const { token, user } = response.data ?? {};
     if (
       response.status === HttpStatusCode.Ok &&
@@ -79,7 +71,7 @@ const login = async (data: LoginRequest): Promise<LoginClientResponse> => {
       setToken(token);
       return {
         status: response.status,
-        message: "Login successful!",
+        message,
         data: user,
       };
     } else throw new Error("Invalid response structure");

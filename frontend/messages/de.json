@@ -63,7 +63,9 @@
     "writeReply": "Schreibe eine Antwort...",
     "pickDate": "Datum auswählen",
     "pickDateRange": "Zeitraum auswählen",
-    "daysCount": "{count, plural, one {# Tag} other {# Tage}}"
+    "daysCount": "{count, plural, one {# Tag} other {# Tage}}",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort verbergen"
   },
   "Forms": {
     "LoginForm": {

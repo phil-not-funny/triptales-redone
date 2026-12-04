@@ -63,7 +63,9 @@
     "writeReply": "Schrijf een antwoord...",
     "pickDate": "Kies een datum",
     "pickDateRange": "Kies een periode",
-    "daysCount": "{count, plural, one {# dag} other {# dagen}}"
+    "daysCount": "{count, plural, one {# dag} other {# dagen}}",
+    "showPassword": "Wachtwoord tonen",
+    "hidePassword": "Wachtwoord verbergen"
   },
   "Forms": {
     "LoginForm": {
