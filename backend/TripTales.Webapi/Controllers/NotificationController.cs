@@ -31,7 +31,19 @@ namespace proxreal_backend.Controllers
                 return Unauthorized();
 
             var notifs = await _notifRepository.GetForUser(authorized.Guid);
-            return Ok(notifs.Select(n => _modelConversions.ToNotificationDto(n)).ToList());
+            return Ok(notifs.Select(n => _modelConversions.ToNotificationDto(n)).OrderByDescending(n => n.CreatedAt).ToList());
+        }
+
+        [HttpPost("read")]
+        [Authorize]
+        public async Task<IActionResult> ReadNotifications()
+        {
+            var authorized = await GetAuthenticatedOrDefault();
+            if (authorized is null)
+                return Unauthorized();
+
+            var result = await _notifRepository.ReadAllForUser(authorized.Guid);
+            return Ok(result);
         }
     }
 }

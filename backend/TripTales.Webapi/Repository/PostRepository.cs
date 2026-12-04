@@ -118,7 +118,7 @@ namespace Triptales.Repository
             post.Likes.Toggle(user);
             
             bool isLiked = post.Likes.Contains(user);
-            await _notifRepository.SyncNotification(isLiked, new(post.Author, Notification.NotificationType.POST_LIKE, NotificationContext.ForPost(post, user)));
+            await _notifRepository.SyncNotification(isLiked, new(post.Author, NotificationType.POST_LIKE, NotificationContext.ForPost(post, user)));
 
             await _db.SaveChangesAsync();
         }

@@ -12,7 +12,8 @@
     "logout": "Logout",
     "userOptions": "User Options",
     "language": "Language",
-    "languageUnavailable": "Language not available yet"
+    "languageUnavailable": "Language not available yet",
+    "unreadCount": "{count, plural, one {# unread notification} other {# unread notifications}}"
   },
   "Home": {
     "title": "Explore Posts",
@@ -267,6 +268,24 @@
     "posts": "Posts",
     "noResults": "No results for \"{term}\".",
     "hint": "Enter a search term to find users and posts."
+  },
+  "Inbox": {
+    "title": "Inbox",
+    "empty": "You're all caught up.",
+    "loadError": "Notifications could not be loaded. Please try again later.",
+    "readError": "Notifications could not be marked as read. Please try again later.",
+    "new": "New",
+    "someone": "Someone",
+    "viewProfile": "View {name}'s profile",
+    "follow": "{name} started following you.",
+    "yourPost": "your post",
+    "yourPostContext": "your post",
+    "postLike": "{name} liked <post>{postTitle}</post>.",
+    "postComment": "{name} commented on <post>{postTitle}</post>.",
+    "commentLike": "{name} liked your comment on <post>{postTitle}</post>.",
+    "commentReply": "{name} replied to your comment on <post>{postTitle}</post>.",
+    "verify": "Your account has been verified.",
+    "noVerify": "Your account verification has been removed."
   },
   "Pages": {
     "settings": "Settings",

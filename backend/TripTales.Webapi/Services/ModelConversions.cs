@@ -3,16 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using Triptales.Application.Dtos;
 using Triptales.Application.Model;
+using Triptales.Repository;
 
 namespace Triptales.Webapi.Services
 {
     public class ModelConversions
     {
         private readonly UserService _userService;
+        private readonly NotificationRepository _notifRepository;
 
-        public ModelConversions(UserService userService)
+        public ModelConversions(UserService userService, NotificationRepository notifRepository)
         {
             _userService = userService;
+            _notifRepository = notifRepository;
         }
 
         public UserDetailedDto ToUserDetailedDto(User user, bool userFollowing = false, Guid? authenticatedGuid = null) =>
@@ -39,7 +42,7 @@ namespace Triptales.Webapi.Services
             user.Following.Count > 0 ? user.Following.Select(ToUserPublicSmallDto).ToList() : []);
 
         public UserPrivateDto ToUserPrivateDto(User user) =>
-            new(user.Guid, user.Username, user.DisplayName, user.Email, user.ProfilePicture, user.Role.ToString());
+            new(user.Guid, user.Username, user.DisplayName, user.Email, user.ProfilePicture, user.Role.ToString(), _notifRepository.GetUnreadCountForUser(user.Guid));
 
         public PostSmallDto ToPostSmallDto(Post a, bool userLiked = false) => new(
                 a.Guid,

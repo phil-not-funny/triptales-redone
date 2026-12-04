@@ -19,17 +19,22 @@ import {
   SidebarGroupLabel,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
 import Image from "next/image";
 import useUser from "@/hooks/useUser";
-import UserService from "@/lib/services/userService";
+import UserService, {
+  USER_NOTIFICATIONS_UPDATED_EVENT,
+} from "@/lib/services/userService";
+import { NOTIFICATIONS_READ_EVENT } from "@/lib/services/notificationService";
 import Avatar from "../low/Avatar";
 import LanguageSwitcher from "../low/LanguageSwitcher";
 
 import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
 
 type Category = {
   title: string;
@@ -45,12 +50,39 @@ type Item = {
 };
 
 export default function AppSidebar() {
-  const { user, loggedIn } = useUser();
+  const { user, loggedIn, refreshUser } = useUser();
   const t = useTranslations("Sidebar");
+  const [updatedUnreadCount, setUpdatedUnreadCount] = useState<number | null>(
+    null,
+  );
+  const unreadCount = updatedUnreadCount ?? user?.notifications ?? 0;
+
+  useEffect(() => {
+    const refreshAfterRead = () => {
+      void refreshUser();
+    };
+    const updateUnreadCount = (event: Event) => {
+      const count = (event as CustomEvent<number>).detail;
+      if (typeof count === "number") setUpdatedUnreadCount(count);
+    };
+
+    window.addEventListener(NOTIFICATIONS_READ_EVENT, refreshAfterRead);
+    window.addEventListener(
+      USER_NOTIFICATIONS_UPDATED_EVENT,
+      updateUnreadCount,
+    );
+    return () => {
+      window.removeEventListener(NOTIFICATIONS_READ_EVENT, refreshAfterRead);
+      window.removeEventListener(
+        USER_NOTIFICATIONS_UPDATED_EVENT,
+        updateUnreadCount,
+      );
+    };
+  }, [refreshUser]);
 
   const navItems: Item[] = [
     { title: t("home"), url: "/", icon: Home },
-    { title: t("inbox"), url: "#", icon: Inbox, disabled: true },
+    { title: t("inbox"), url: "/inbox", icon: Inbox },
     { title: t("search"), url: "/search", icon: Search },
   ];
 
@@ -123,6 +155,16 @@ export default function AppSidebar() {
                       <Link href={item.url} onClick={item.onClick}>
                         <item.icon className="mr-3 h-5 w-5" />
                         <span>{item.title}</span>
+                        {item.url === "/inbox" && unreadCount > 0 && (
+                          <SidebarMenuBadge
+                            className="bg-primary text-primary-foreground"
+                            aria-label={t("unreadCount", {
+                              count: unreadCount,
+                            })}
+                          >
+                            {unreadCount > 99 ? "99+" : unreadCount}
+                          </SidebarMenuBadge>
+                        )}
                       </Link>
                     </SidebarMenuButton>
                   </SidebarMenuItem>

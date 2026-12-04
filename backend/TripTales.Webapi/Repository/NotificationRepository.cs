@@ -35,18 +35,21 @@ namespace Triptales.Repository
             .Where(n => n.Recipient.Guid == guid)
             .ToListAsync();
 
-        public Task<int> GetCountForUser(Guid guid) =>
+        public int GetUnreadCountForUser(Guid guid) =>
             _db.Notifications
             .Include(n => n.Recipient)
-            .Where(n => n.Recipient.Guid == guid)
-            .CountAsync();
-
+            .Where(n => n.Recipient.Guid == guid && !n.Read)
+            .Count();
         public Task<Notification?> GetFromGuid(Guid guid) =>
             IncludeAll(_db.Notifications)
             .FirstOrDefaultAsync(n => n.Guid == guid);
 
         public Task<bool> Insert(Notification entity)
         {
+            // ignore actions where recipient and causer are the same person (ex. liking your own post)
+            if (entity.Context.Causer is not null && entity.Context.Causer.Guid == entity.Recipient.Guid)
+                return Task.FromResult(false);
+
             _db.Notifications.Add(entity);
             return _db.SaveChangesAsync().ContinueWith(t => t.Result > 0);
         }
@@ -98,10 +101,22 @@ namespace Triptales.Repository
             return _db.SaveChangesAsync().ContinueWith(t => t.Result > 0);
         }
 
+        public async Task<bool> ReadAllForUser(Guid guid)
+        {
+            var notifs = await _db.Notifications.Include(n => n.Recipient).Where(n => !n.Read).ToListAsync();
+            foreach (var notif in notifs)
+            {
+                notif.MarkAsRead();
+                _db.Notifications.Update(notif);
+            }
+            return await _db.SaveChangesAsync() > 0;
+        }
+
         private static IQueryable<Notification> IncludeAll(IQueryable<Notification> query) =>
             query.Include(n => n.Recipient)
                  .Include(n => n.Context.Causer)
-                 .Include(n => n.Context.Post)
+                 .Include(n => n.Context.Post).ThenInclude(p => p!.Author)
+                 .Include(n => n.Context.Comment).ThenInclude(c => c!.Author)
                  .Include(n => n.Context.Comment);
     }
 }

@@ -63,7 +63,7 @@ namespace Triptales.Repository
             follower.Following.Toggle(target);
 
             bool isFollowing = follower.Following.Contains(target);
-            await _notifRepository.SyncNotification(isFollowing, new(target, Notification.NotificationType.FOLLOW, NotificationContext.ForCauser(follower)));
+            await _notifRepository.SyncNotification(isFollowing, new(target, NotificationType.FOLLOW, NotificationContext.ForCauser(follower)));
 
             await _db.SaveChangesAsync();
         }
@@ -78,7 +78,7 @@ namespace Triptales.Repository
             if (user is null) return false;
 
             user.Verified = verified;
-            await _notifRepository.Insert(new(user, verified ? Notification.NotificationType.VERIFY : Notification.NotificationType.NO_VERIFY, new()));
+            await _notifRepository.Insert(new(user, verified ? NotificationType.VERIFY : NotificationType.NO_VERIFY, new()));
             await _db.SaveChangesAsync();
             return true;
         }

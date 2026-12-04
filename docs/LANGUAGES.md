@@ -7,7 +7,7 @@ The UI texts live in `frontend/messages/<language>.json` (next-intl). This file 
 | English    | `en.json` | Source, complete    |
 | German     | `de.json` | Complete            |
 | Dutch      | `nl.json` | Complete            |
-| Hungarian  | `hu.json` | 38 keys open, 2 to check |
+| Hungarian  | `hu.json` | 55 keys open, 2 to check |
 
 ## Rules
 
@@ -69,6 +69,23 @@ Missing in `hu.json` (shown in English until translated):
 | `Map.moveHelpMobile` | Use two fingers to move the map |
 | `Map.zoomIn` | Zoom in |
 | `Map.zoomOut` | Zoom out |
+| `Sidebar.unreadCount` | {count, plural, one {# unread notification} other {# unread notifications}} |
+| `Inbox.title` | Inbox |
+| `Inbox.empty` | You're all caught up. |
+| `Inbox.loadError` | Notifications could not be loaded. Please try again later. |
+| `Inbox.readError` | Notifications could not be marked as read. Please try again later. |
+| `Inbox.new` | New |
+| `Inbox.someone` | Someone |
+| `Inbox.viewProfile` | View {name}'s profile |
+| `Inbox.follow` | {name} started following you. |
+| `Inbox.yourPost` | your post |
+| `Inbox.yourPostContext` | your post |
+| `Inbox.postLike` | {name} liked &lt;post&gt;{postTitle}&lt;/post&gt;. |
+| `Inbox.postComment` | {name} commented on &lt;post&gt;{postTitle}&lt;/post&gt;. |
+| `Inbox.commentLike` | {name} liked your comment on &lt;post&gt;{postTitle}&lt;/post&gt;. |
+| `Inbox.commentReply` | {name} replied to your comment on &lt;post&gt;{postTitle}&lt;/post&gt;. |
+| `Inbox.verify` | Your account has been verified. |
+| `Inbox.noVerify` | Your account verification has been removed. |
 
 To check:
 
