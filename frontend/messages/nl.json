@@ -12,7 +12,8 @@
     "logout": "Uitloggen",
     "userOptions": "Gebruikersopties",
     "language": "Taal",
-    "languageUnavailable": "Taal nog niet beschikbaar"
+    "languageUnavailable": "Taal nog niet beschikbaar",
+    "unreadCount": "{count, plural, one {# ongelezen melding} other {# ongelezen meldingen}}"
   },
   "Home": {
     "title": "Ontdek berichten",
@@ -269,6 +270,24 @@
     "posts": "Berichten",
     "noResults": "Geen resultaten voor \"{term}\".",
     "hint": "Voer een zoekterm in om gebruikers en berichten te vinden."
+  },
+  "Inbox": {
+    "title": "Postvak",
+    "empty": "Je bent helemaal bij.",
+    "loadError": "Meldingen konden niet worden geladen. Probeer het later opnieuw.",
+    "readError": "Meldingen konden niet als gelezen worden gemarkeerd. Probeer het later opnieuw.",
+    "new": "Nieuw",
+    "someone": "Iemand",
+    "viewProfile": "Bekijk het profiel van {name}",
+    "follow": "{name} volgt je nu.",
+    "yourPost": "je bericht",
+    "yourPostContext": "je bericht",
+    "postLike": "{name} vindt <post>{postTitle}</post> leuk.",
+    "postComment": "{name} heeft op <post>{postTitle}</post> gereageerd.",
+    "commentLike": "{name} vindt je reactie onder <post>{postTitle}</post> leuk.",
+    "commentReply": "{name} heeft op je reactie onder <post>{postTitle}</post> gereageerd.",
+    "verify": "Je account is geverifieerd.",
+    "noVerify": "De verificatie van je account is verwijderd."
   },
   "Pages": {
     "settings": "Instellingen",

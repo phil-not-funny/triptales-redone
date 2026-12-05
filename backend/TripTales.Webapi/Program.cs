@@ -59,6 +59,7 @@ builder.Services.AddTransient<UserService>();
 builder.Services.AddTransient<UserRepository>();
 builder.Services.AddTransient<PostRepository>();
 builder.Services.AddTransient<CommentRepository>();
+builder.Services.AddTransient<NotificationRepository>();
 builder.Services.AddTransient<JwtTokenService>();
 builder.Services.AddTransient<ModelConversions>();
 builder.Services.AddTransient<IFileService, LocalFileService>();

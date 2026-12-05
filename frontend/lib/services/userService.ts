@@ -18,6 +18,9 @@ type LoginClientResponse = {
   data?: UserPrivateResponse;
 };
 
+export const USER_NOTIFICATIONS_UPDATED_EVENT =
+  "triptales:user-notifications-updated";
+
 const toFormattedErrorMessage = (
   error: unknown,
 ): { status: HttpStatusCode; message: string } => {
@@ -77,8 +80,20 @@ const startSession = async (
   }
 };
 
-const me = (): Promise<UserPrivateResponse | null> =>
-  fetchValidated(() => api.get("/User/me"), isUserPrivateResponse);
+const me = async (): Promise<UserPrivateResponse | null> => {
+  const user = await fetchValidated(
+    () => api.get("/User/me"),
+    isUserPrivateResponse,
+  );
+  if (user && typeof window !== "undefined") {
+    window.dispatchEvent(
+      new CustomEvent(USER_NOTIFICATIONS_UPDATED_EVENT, {
+        detail: user.notifications,
+      }),
+    );
+  }
+  return user;
+};
 
 const logout = async (): Promise<boolean> => {
   clearToken();

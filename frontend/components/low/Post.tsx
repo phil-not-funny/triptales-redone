@@ -71,6 +71,8 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
           <div className="flex items-center gap-2">
             <Avatar
               user={post.author}
+              linkToProfile
+              linkLabel={post.author.username}
               className="h-8! w-8!"
               textClassName="text-sm!"
             />

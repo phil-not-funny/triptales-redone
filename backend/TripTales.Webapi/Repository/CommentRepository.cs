@@ -11,9 +11,12 @@ namespace Triptales.Repository
     public class CommentRepository : ICrudRepository<Comment>
     {
         private readonly TripTalesContext _db;
-        public CommentRepository(TripTalesContext db)
+        private readonly NotificationRepository _notifRepository;
+
+        public CommentRepository(TripTalesContext db, NotificationRepository notificationRepository)
         {
             _db = db;
+            _notifRepository = notificationRepository;
         }
 
         public async Task<bool> Delete(Guid guid)
@@ -23,6 +26,15 @@ namespace Triptales.Repository
             await RemoveWithDescendants(comment);
             await _db.SaveChangesAsync();
             return true;
+        }
+
+        public async Task SoftDelete(Guid guid)
+        {
+            var comment = await _db.Comments.FirstOrDefaultAsync(c => c.Guid == guid);
+            if (comment is null) return;
+            comment.IsDeleted = true;
+            comment.Content = "[deleted]";
+            await _db.SaveChangesAsync();
         }
 
         /// <summary>
@@ -70,13 +82,45 @@ namespace Triptales.Repository
         public async Task ToggleLike(Comment comment, User user)
         {
             comment.Likes.Toggle(user);
+            var isLiked = comment.Likes.Contains(user);
+
+            var post = await FindPostForComment(comment);
+            await _notifRepository.SyncNotification(isLiked, new(comment.Author, NotificationType.COMMENT_LIKE, NotificationContext.ForCommentReply(comment, user, post)));
             await _db.SaveChangesAsync();
         }
 
-        public Task<bool> Insert(Comment entity)
+        public async Task<bool> Insert(Comment entity)
         {
             _db.Comments.Add(entity);
-            return _db.SaveChangesAsync().ContinueWith(t => t.Result > 0);
+            bool success = await _db.SaveChangesAsync().ContinueWith(t => t.Result > 0);
+            if (success)
+            {
+                if (entity.Post is not null)
+                    await _notifRepository.Insert(new(entity.Post.Author, NotificationType.POST_COMMENT, NotificationContext.ForPostComment(entity, entity.Author)));
+                else if (entity.Parent is not null)
+                {
+                    var post = await FindPostForComment(entity);
+                    await _notifRepository.Insert(new(entity.Parent.Author, NotificationType.COMMENT_REPLY, NotificationContext.ForCommentReply(entity, entity.Author, post)));
+                }
+            }
+            return success;
+        }
+
+        private async Task<Post?> FindPostForComment(Comment comment)
+        {
+            var current = comment;
+            while (current.Post is null && current.Parent is not null)
+            {
+                var parentGuid = current.Parent.Guid;
+                var parent = await _db.Comments
+                    .Include(c => c.Post)
+                    .Include(c => c.Parent)
+                    .FirstOrDefaultAsync(c => c.Guid == parentGuid);
+                if (parent is null) return null;
+                current = parent;
+            }
+
+            return current.Post;
         }
 
         public Task<bool> Update(Comment entity)

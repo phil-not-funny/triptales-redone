@@ -78,7 +78,10 @@ namespace Triptales.Controllers
             if (!authorized.CanModify(comment.Author))
                 return Unauthorized("You are not the author of this comment");
 
-            await _repository.Delete(guid);
+            if (comment.Parent is null)
+                await _repository.SoftDelete(guid);
+            else
+                await _repository.Delete(guid);
             return NoContent();
         }
 
