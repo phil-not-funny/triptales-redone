@@ -28,6 +28,15 @@ namespace Triptales.Repository
             return true;
         }
 
+        public async Task SoftDelete(Guid guid)
+        {
+            var comment = await _db.Comments.FirstOrDefaultAsync(c => c.Guid == guid);
+            if (comment is null) return;
+            comment.IsDeleted = true;
+            comment.Content = "[deleted]";
+            await _db.SaveChangesAsync();
+        }
+
         /// <summary>
         /// Marks a comment, its complete reply tree and all of their like rows as
         /// deleted, deepest reply first. Every foreign key in the model is configured
