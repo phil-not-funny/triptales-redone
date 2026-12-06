@@ -78,11 +78,12 @@ namespace Triptales.Controllers
             if (!authorized.CanModify(comment.Author))
                 return Unauthorized("You are not the author of this comment");
 
-            if (comment.Parent is null)
+            var isDeleted = await _repository.HasDescendants(guid);
+            if (isDeleted)
                 await _repository.SoftDelete(guid);
             else
                 await _repository.Delete(guid);
-            return NoContent();
+            return Ok(new { isDeleted });
         }
 
         [HttpGet("{guid:Guid}")]

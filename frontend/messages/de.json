@@ -222,7 +222,8 @@
     "postSuccess": "Antwort erfolgreich gepostet!",
     "postError": "Antwort konnte nicht gepostet werden. Bitte versuchen Sie es später erneut.",
     "deleteSuccess": "Kommentar erfolgreich gelöscht!",
-    "deleteError": "Kommentar konnte nicht gelöscht werden. Bitte versuchen Sie es später erneut."
+    "deleteError": "Kommentar konnte nicht gelöscht werden. Bitte versuchen Sie es später erneut.",
+    "deletedComment": "Dieser Kommentar wurde gelöscht."
   },
   "UserProfile": {
     "about": "Biografie",

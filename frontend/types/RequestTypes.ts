@@ -216,8 +216,18 @@ export type PostCommentResponse = {
   likesCount: number;
   commentsCount: number;
   userLiked: boolean;
+  isDeleted: boolean;
   comments: PostCommentResponse[];
 };
+
+export type DeleteCommentResponse = {
+  isDeleted: boolean;
+};
+
+export const isDeleteCommentResponse = (
+  data: unknown,
+): data is DeleteCommentResponse =>
+  hasKeys(data, "isDeleted") && typeof data.isDeleted === "boolean";
 
 export const isPostResponse = (p: unknown): p is PostResponse =>
   hasKeys(
@@ -271,6 +281,7 @@ export const isPostCommentResponse = (p: unknown): p is PostCommentResponse =>
     "commentsCount",
     "comments",
     "userLiked",
+    "isDeleted",
   ) &&
   Array.isArray(p.comments) &&
   p.comments.every(isPostCommentResponse);

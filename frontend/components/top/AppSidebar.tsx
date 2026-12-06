@@ -47,6 +47,7 @@ type Item = {
   icon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
   onClick?: () => Promise<void>;
   disabled?: boolean;
+  onlyLoggedIn?: boolean;
 };
 
 export default function AppSidebar() {
@@ -82,13 +83,20 @@ export default function AppSidebar() {
 
   const navItems: Item[] = [
     { title: t("home"), url: "/", icon: Home },
-    { title: t("inbox"), url: "/inbox", icon: Inbox },
     { title: t("search"), url: "/search", icon: Search },
-  ];
-
-  const onlyLoggedIn: Item[] = [
-    { title: t("settings"), url: "/settings", icon: Settings },
-    { title: t("newPost"), url: "/post/new", icon: ListPlusIcon },
+    { title: t("inbox"), url: "/inbox", icon: Inbox, onlyLoggedIn: true },
+    {
+      title: t("newPost"),
+      url: "/post/new",
+      icon: ListPlusIcon,
+      onlyLoggedIn: true,
+    },
+    {
+      title: t("settings"),
+      url: "/settings",
+      icon: Settings,
+      onlyLoggedIn: true,
+    },
   ];
 
   const authItems: Item[] = [
@@ -110,9 +118,8 @@ export default function AppSidebar() {
   const categories: Category[] = [
     {
       title: t("navigation"),
-      items: navItems,
+      items: navItems.filter((item) => !item.onlyLoggedIn || loggedIn),
     },
-    ...(loggedIn ? [{ title: t("userOptions"), items: onlyLoggedIn }] : []),
     {
       title: t("authentication"),
       items: loggedIn ? unAuthItems : authItems,
@@ -186,7 +193,7 @@ export default function AppSidebar() {
         <SidebarFooter className="border-sidebar-border bg-sidebar border-t px-4 py-6">
           <Link
             href={`/user/${user.username}`}
-            className="flex items-center justify-between rounded-lg p-2 transition-colors duration-150 hover:bg-sidebar-accent"
+            className="hover:bg-sidebar-accent flex items-center justify-between rounded-lg p-2 transition-colors duration-150"
           >
             <div className="flex items-center gap-3">
               <Avatar user={user} />
@@ -194,7 +201,9 @@ export default function AppSidebar() {
                 <p className="text-sidebar-foreground text-sm font-medium">
                   {user.displayName}
                 </p>
-                <p className="text-sidebar-foreground/70 text-xs">@{user.username}</p>
+                <p className="text-sidebar-foreground/70 text-xs">
+                  @{user.username}
+                </p>
               </div>
             </div>
           </Link>

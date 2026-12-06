@@ -222,7 +222,8 @@
     "postSuccess": "Reply posted successfully!",
     "postError": "Failed to post reply. Please try again later.",
     "deleteSuccess": "Comment deleted successfully!",
-    "deleteError": "Failed to delete comment. Please try again later."
+    "deleteError": "Failed to delete comment. Please try again later.",
+    "deletedComment": "This comment has been deleted."
   },
   "UserProfile": {
     "about": "About",

@@ -80,7 +80,17 @@ const Comment: React.FC<CommentProps> = ({
   const handleDeleteSubComment = async (subComment: PostCommentResponse) => {
     const response = await PostService.deleteComment(subComment.guid);
     if (response) {
-      setSubComments((prev) => prev.filter((c) => c.guid !== subComment.guid));
+      if (!response.isDeleted) {
+        setSubComments((prev) =>
+          prev.filter((c) => c.guid !== subComment.guid),
+        );
+      } else {
+        setSubComments((prev) =>
+          prev.map((c) =>
+            c.guid === subComment.guid ? { ...c, isDeleted: true } : c,
+          ),
+        );
+      }
       toast.success(t("deleteSuccess"));
     } else {
       toast.error(t("deleteError"));
@@ -109,14 +119,14 @@ const Comment: React.FC<CommentProps> = ({
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               {isExpandLoading ? (
-                <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                <Loader2 className="text-muted-foreground h-4 w-4 animate-spin" />
               ) : (
                 comment.commentsCount > 0 && (
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={toggleExpand}
-                    className="h-4! w-4! rounded-full text-muted-foreground"
+                    className="text-muted-foreground h-4! w-4! rounded-full"
                   >
                     {isExpanded ? (
                       <Minus className="h-4 w-4" />
@@ -137,7 +147,11 @@ const Comment: React.FC<CommentProps> = ({
               {formatDateString(comment.createdAt)}
             </span>
           </div>
-          <p className="text-foreground mt-1 text-sm">{comment.content}</p>
+          <p
+            className={`text-foreground mt-1 text-sm ${comment.isDeleted ? "text-muted-foreground italic" : ""}`}
+          >
+            {comment.isDeleted ? `[${t("deletedComment")}]` : comment.content}
+          </p>
         </div>
         <div className="mt-2 flex items-center space-x-4">
           <Button

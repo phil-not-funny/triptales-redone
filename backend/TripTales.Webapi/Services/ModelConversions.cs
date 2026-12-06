@@ -83,7 +83,8 @@ namespace Triptales.Webapi.Services
                 c.Comments.Count > 0 && subComments ? c.Comments.Select(s => ToPostCommentDto(s, subComments: false)).ToList() : [],
                 c.Comments.Count,
                 c.Likes.Count,
-                userLiked);
+                userLiked,
+                c.IsDeleted);
 
         private static List<PostRouteDto> ToPostRouteDtos(Post a, int? dayIndex) =>
             a.Routes.Where(r => r.DayIndex == dayIndex).Select(r => new PostRouteDto(r.Guid, r.Name, r.Segments)).ToList();

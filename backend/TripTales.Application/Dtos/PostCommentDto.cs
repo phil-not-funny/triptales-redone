@@ -10,5 +10,6 @@ namespace Triptales.Application.Dtos
                                  List<PostCommentDto> Comments,
                                  int CommentsCount,
                                  int LikesCount,
-                                 bool UserLiked);
+                                 bool UserLiked,
+                                 bool IsDeleted);
 }

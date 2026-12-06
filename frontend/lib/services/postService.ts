@@ -1,6 +1,8 @@
 import {
   CommentPostRequest,
   CreatePostRequest,
+  DeleteCommentResponse,
+  isDeleteCommentResponse,
   isPostCommentResponse,
   isPostResponse,
   isPostResponseSmall,
@@ -73,8 +75,13 @@ const commentPost = (
 ): Promise<PostCommentResponse | null> =>
   fetchValidated(() => api.post(`/Comment`, data), isPostCommentResponse);
 
-const deleteComment = (guid: string): Promise<boolean> =>
-  succeeds(() => api.delete(`/Comment/${guid}`), HttpStatusCode.NoContent);
+const deleteComment = (
+  guid: string,
+): Promise<DeleteCommentResponse | null> =>
+  fetchValidated(
+    () => api.delete(`/Comment/${guid}`),
+    isDeleteCommentResponse,
+  );
 
 const likeComment = (guid: string): Promise<boolean> =>
   succeeds(() => api.post(`/Comment/like/${guid}`));

@@ -54,6 +54,12 @@ namespace Triptales.Repository
             _db.Comments.Remove(comment);
         }
 
+        public async Task<bool> HasDescendants(Guid guid)
+        {
+            var comment = await _db.Comments.Include(c => c.Comments).Where(c => c.Guid == guid).FirstOrDefaultAsync();
+            return comment?.Comments.Count > 0;
+        }
+
         public Task<List<Comment>> GetAll() =>
             _db.Comments.Include(c => c.Comments)
             .Include(c => c.Author)
