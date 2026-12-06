@@ -45,7 +45,7 @@ const DynamicPostComments: React.FC<Props> = ({ post }) => {
   const handleDeleteComment = async (comment: PostCommentResponse) => {
     const response = await PostService.deleteComment(comment.guid);
     if (response) {
-      if (!response.isDeleted)
+      if (comment.commentsCount === 0)
         setComments((prev) => prev.filter((c) => c.guid !== comment.guid));
       else
         setComments((prev) =>

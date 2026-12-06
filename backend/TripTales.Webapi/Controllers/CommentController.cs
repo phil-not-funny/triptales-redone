@@ -83,7 +83,7 @@ namespace Triptales.Controllers
                 await _repository.SoftDelete(guid);
             else
                 await _repository.Delete(guid);
-            return Ok(new { isDeleted });
+            return NoContent();
         }
 
         [HttpGet("{guid:Guid}")]

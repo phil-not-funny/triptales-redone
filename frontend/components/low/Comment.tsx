@@ -80,7 +80,7 @@ const Comment: React.FC<CommentProps> = ({
   const handleDeleteSubComment = async (subComment: PostCommentResponse) => {
     const response = await PostService.deleteComment(subComment.guid);
     if (response) {
-      if (!response.isDeleted) {
+      if (subComment.commentsCount === 0) {
         setSubComments((prev) =>
           prev.filter((c) => c.guid !== subComment.guid),
         );
