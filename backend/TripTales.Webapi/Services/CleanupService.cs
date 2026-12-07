@@ -53,8 +53,12 @@ namespace Triptales.Webapi.Services
                 var notifications = await db.Notifications
                     .Where(n => n.Read && n.ReadAt < cutoff)
                     .ToListAsync(stoppingToken);
-                db.RemoveRange(notifications);
-                await db.SaveChangesAsync(stoppingToken);
+                if(notifications.Count > 0)
+                {
+                    db.RemoveRange(notifications);
+                    await db.SaveChangesAsync(stoppingToken);
+                    Console.Out.WriteLine($"CleanupService: Deleted {notifications.Count} read notifications older than {cutoff}.");
+                }
             }
         }
     }
