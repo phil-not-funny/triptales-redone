@@ -29,7 +29,7 @@ namespace Triptales.Webapi.Services
             var cleanupOptions = options.Value;
             if (string.IsNullOrWhiteSpace(cleanupOptions.Cron))
                 throw new InvalidOperationException("Cleanup:Cron must be configured.");
-            if (cleanupOptions.ReadNotificationRetentionDays <= 0)
+            if (cleanupOptions.ReadNotificationRetentionDays < 0)
                 throw new InvalidOperationException("Cleanup:ReadNotificationRetentionDays must be greater than zero.");
 
             _cron = CronExpression.Parse(cleanupOptions.Cron);
@@ -51,7 +51,7 @@ namespace Triptales.Webapi.Services
                 var db = scope.ServiceProvider.GetRequiredService<TripTalesContext>();
                 var cutoff = DateTime.UtcNow.AddDays(-_readNotificationRetentionDays);
                 var notifications = await db.Notifications
-                    .Where(n => n.Read && n.ReadAt < cutoff)
+                    .Where(n => n.Read && n.ReadAt <= cutoff)
                     .ToListAsync(stoppingToken);
                 if(notifications.Count > 0)
                 {
