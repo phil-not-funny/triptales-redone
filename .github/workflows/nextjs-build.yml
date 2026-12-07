@@ -2,8 +2,10 @@ name: Next.js Build
 
 on:
   pull_request:
-    branches:
-      - main
+    branches: [ "main" ]
+    paths:
+      - frontend/**
+      - .github/workflows/nextjs-build.yml
 
 jobs:
   build:

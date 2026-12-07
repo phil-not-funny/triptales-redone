@@ -6,6 +6,9 @@ name: .NET
 on:
   pull_request:
     branches: [ "main" ]
+    paths:
+      - backend/**
+      - .github/workflows/dotnet-build.yml
 
 jobs:
   build:
