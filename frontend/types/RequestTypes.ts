@@ -20,12 +20,90 @@ export type UserPrivateResponse = {
   email: string;
   profilePicture?: string;
   role: UserRole;
+  notifications: number;
 };
 
 export type UserRole = "User" | "Admin";
 
 export const isUserPrivateResponse = (u: unknown): u is UserPrivateResponse =>
-  hasKeys(u, "guid", "username", "displayName", "email");
+  hasKeys(u, "guid", "username", "displayName", "email", "notifications") &&
+  typeof u.notifications === "number";
+
+export type NotificationType =
+  | "FOLLOW"
+  | "POST_LIKE"
+  | "POST_COMMENT"
+  | "COMMENT_LIKE"
+  | "COMMENT_REPLY"
+  | "VERIFY"
+  | "NO_VERIFY";
+
+export type NotificationResponse = {
+  guid: string;
+  read: boolean;
+  createdAt: string;
+  type: NotificationType;
+  context: {
+    causer?: {
+      guid: string;
+      username: string;
+      displayName: string;
+      profilePicture?: string | null;
+    } | null;
+    post?: Pick<PostResponseSmall, "guid" | "title"> | null;
+    comment?: Pick<PostCommentResponse, "guid" | "content"> | null;
+  };
+};
+
+const notificationTypes: NotificationType[] = [
+  "FOLLOW",
+  "POST_LIKE",
+  "POST_COMMENT",
+  "COMMENT_LIKE",
+  "COMMENT_REPLY",
+  "VERIFY",
+  "NO_VERIFY",
+];
+
+const isNotificationResponse = (n: unknown): n is NotificationResponse => {
+  if (
+    !hasKeys(n, "guid", "read", "createdAt", "type", "context") ||
+    typeof n.guid !== "string" ||
+    typeof n.read !== "boolean" ||
+    typeof n.createdAt !== "string" ||
+    !Number.isFinite(Date.parse(n.createdAt)) ||
+    typeof n.type !== "string" ||
+    !notificationTypes.includes(n.type as NotificationType) ||
+    !hasKeys(n.context, "causer", "post", "comment")
+  ) {
+    return false;
+  }
+
+  const { causer, post, comment } = n.context;
+  return (
+    (causer === null ||
+      (hasKeys(causer, "guid", "username", "displayName") &&
+        typeof causer.guid === "string" &&
+        typeof causer.username === "string" &&
+        typeof causer.displayName === "string" &&
+        (!("profilePicture" in causer) ||
+          causer.profilePicture === null ||
+          typeof causer.profilePicture === "string"))) &&
+    (post === null ||
+      (hasKeys(post, "guid", "title") &&
+        typeof post.guid === "string" &&
+        typeof post.title === "string")) &&
+    (comment === null ||
+      (hasKeys(comment, "guid", "content") &&
+        typeof comment.guid === "string" &&
+        typeof comment.content === "string"))
+  );
+};
+
+export const isNotificationListResponse = (
+  data: unknown,
+): data is NotificationResponse[] =>
+  Array.isArray(data) && data.every(isNotificationResponse);
 
 export type UserPublicResponse = {
   guid: string;
@@ -138,8 +216,18 @@ export type PostCommentResponse = {
   likesCount: number;
   commentsCount: number;
   userLiked: boolean;
+  isDeleted: boolean;
   comments: PostCommentResponse[];
 };
+
+export type DeleteCommentResponse = {
+  isDeleted: boolean;
+};
+
+export const isDeleteCommentResponse = (
+  data: unknown,
+): data is DeleteCommentResponse =>
+  hasKeys(data, "isDeleted") && typeof data.isDeleted === "boolean";
 
 export const isPostResponse = (p: unknown): p is PostResponse =>
   hasKeys(
@@ -193,6 +281,7 @@ export const isPostCommentResponse = (p: unknown): p is PostCommentResponse =>
     "commentsCount",
     "comments",
     "userLiked",
+    "isDeleted",
   ) &&
   Array.isArray(p.comments) &&
   p.comments.every(isPostCommentResponse);

@@ -4,12 +4,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Triptales.Webapi.Services;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Triptales.Repository;
 using Triptales.Application.Dtos;
 using Triptales.Webapi.Infrastructure;
-using Triptales.Webapi.Services;
 using Microsoft.Extensions.FileProviders;
 using System;
 using System.Collections.Generic;
@@ -55,10 +55,13 @@ builder.Services.AddAutoMapper(typeof(MappingProfile));
 builder.Services.AddDbContext<TripTalesContext>(opt => opt.UseSqlite("DataSource=Triptales.db",
     // Split queries avoid the cartesian explosion of several collection Includes (posts, comments, likes).
     sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
+builder.Services.Configure<CleanupService.CleanupOptions>(builder.Configuration.GetSection("Cleanup"));
+builder.Services.AddHostedService<CleanupService>();
 builder.Services.AddTransient<UserService>();
 builder.Services.AddTransient<UserRepository>();
 builder.Services.AddTransient<PostRepository>();
 builder.Services.AddTransient<CommentRepository>();
+builder.Services.AddTransient<NotificationRepository>();
 builder.Services.AddTransient<JwtTokenService>();
 builder.Services.AddTransient<ModelConversions>();
 builder.Services.AddTransient<IFileService, LocalFileService>();

@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  PostCommentResponse,
-  PostResponse,
-} from "@/types/RequestTypes";
+import { PostCommentResponse, PostResponse } from "@/types/RequestTypes";
 import Comment from "./Comment";
 import { useEffect, useState } from "react";
 import PostService from "@/lib/services/postService";
@@ -14,7 +11,7 @@ import { MessageCirclePlus } from "lucide-react";
 import { Button } from "../ui/button";
 import Avatar from "./Avatar";
 import useUser from "@/hooks/useUser";
-import { useTranslations } from 'next-intl';
+import { useTranslations } from "next-intl";
 
 interface Props {
   post: PostResponse;
@@ -48,7 +45,14 @@ const DynamicPostComments: React.FC<Props> = ({ post }) => {
   const handleDeleteComment = async (comment: PostCommentResponse) => {
     const response = await PostService.deleteComment(comment.guid);
     if (response) {
-      setComments((prev) => prev.filter((c) => c.guid !== comment.guid));
+      if (comment.commentsCount === 0)
+        setComments((prev) => prev.filter((c) => c.guid !== comment.guid));
+      else
+        setComments((prev) =>
+          prev.map((c) =>
+            c.guid === comment.guid ? { ...c, isDeleted: true } : c,
+          ),
+        );
       toast.success(t("deleteSuccess"));
     } else {
       toast.error(t("deleteError"));
@@ -69,7 +73,9 @@ const DynamicPostComments: React.FC<Props> = ({ post }) => {
   return (
     <Card className="border-border mx-auto mb-6 rounded-xl border p-6 shadow-sm lg:w-2xl">
       <CardHeader className="p-0">
-        <h3 className="text-foreground text-lg font-semibold">{tCommon("comments")}</h3>
+        <h3 className="text-foreground text-lg font-semibold">
+          {tCommon("comments")}
+        </h3>
       </CardHeader>
       <CardContent className="p-0">
         {Boolean(user) && (
@@ -105,7 +111,9 @@ const DynamicPostComments: React.FC<Props> = ({ post }) => {
             ))}
           </div>
         ) : (
-          <p className="text-muted-foreground mt-6">{tCommon("noCommentsYet")}</p>
+          <p className="text-muted-foreground mt-6">
+            {tCommon("noCommentsYet")}
+          </p>
         )}
       </CardContent>
     </Card>

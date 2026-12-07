@@ -12,7 +12,8 @@
     "logout": "Abmelden",
     "userOptions": "Benutzeroptionen",
     "language": "Sprache",
-    "languageUnavailable": "Sprache noch nicht verfügbar"
+    "languageUnavailable": "Sprache noch nicht verfügbar",
+    "unreadCount": "{count, plural, one {# ungelesene Benachrichtigung} other {# ungelesene Benachrichtigungen}}"
   },
   "Home": {
     "title": "Beiträge entdecken",
@@ -221,7 +222,8 @@
     "postSuccess": "Antwort erfolgreich gepostet!",
     "postError": "Antwort konnte nicht gepostet werden. Bitte versuchen Sie es später erneut.",
     "deleteSuccess": "Kommentar erfolgreich gelöscht!",
-    "deleteError": "Kommentar konnte nicht gelöscht werden. Bitte versuchen Sie es später erneut."
+    "deleteError": "Kommentar konnte nicht gelöscht werden. Bitte versuchen Sie es später erneut.",
+    "deletedComment": "Dieser Kommentar wurde gelöscht."
   },
   "UserProfile": {
     "about": "Biografie",
@@ -269,6 +271,24 @@
     "posts": "Beiträge",
     "noResults": "Keine Treffer für „{term}“.",
     "hint": "Gib einen Suchbegriff ein, um Benutzer und Beiträge zu finden."
+  },
+  "Inbox": {
+    "title": "Posteingang",
+    "empty": "Du bist auf dem neuesten Stand.",
+    "loadError": "Benachrichtigungen konnten nicht geladen werden. Bitte versuche es später erneut.",
+    "readError": "Benachrichtigungen konnten nicht als gelesen markiert werden. Bitte versuche es später erneut.",
+    "new": "Neu",
+    "someone": "Jemand",
+    "viewProfile": "Profil von {name} ansehen",
+    "follow": "{name} folgt dir jetzt.",
+    "yourPost": "deinen Beitrag",
+    "yourPostContext": "deinem Beitrag",
+    "postLike": "{name} hat <post>{postTitle}</post> mit „Gefällt mir“ markiert.",
+    "postComment": "{name} hat <post>{postTitle}</post> kommentiert.",
+    "commentLike": "Dein Kommentar unter <post>{postTitle}</post> gefällt {name}.",
+    "commentReply": "{name} hat auf deinen Kommentar unter <post>{postTitle}</post> geantwortet.",
+    "verify": "Dein Konto wurde verifiziert.",
+    "noVerify": "Die Verifizierung deines Kontos wurde entfernt."
   },
   "Pages": {
     "settings": "Einstellungen",

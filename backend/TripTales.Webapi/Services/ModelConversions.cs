@@ -3,16 +3,19 @@ using System.Collections.Generic;
 using System.Linq;
 using Triptales.Application.Dtos;
 using Triptales.Application.Model;
+using Triptales.Repository;
 
 namespace Triptales.Webapi.Services
 {
     public class ModelConversions
     {
         private readonly UserService _userService;
+        private readonly NotificationRepository _notifRepository;
 
-        public ModelConversions(UserService userService)
+        public ModelConversions(UserService userService, NotificationRepository notifRepository)
         {
             _userService = userService;
+            _notifRepository = notifRepository;
         }
 
         public UserDetailedDto ToUserDetailedDto(User user, bool userFollowing = false, Guid? authenticatedGuid = null) =>
@@ -39,7 +42,7 @@ namespace Triptales.Webapi.Services
             user.Following.Count > 0 ? user.Following.Select(ToUserPublicSmallDto).ToList() : []);
 
         public UserPrivateDto ToUserPrivateDto(User user) =>
-            new(user.Guid, user.Username, user.DisplayName, user.Email, user.ProfilePicture, user.Role.ToString());
+            new(user.Guid, user.Username, user.DisplayName, user.Email, user.ProfilePicture, user.Role.ToString(), _notifRepository.GetUnreadCountForUser(user.Guid));
 
         public PostSmallDto ToPostSmallDto(Post a, bool userLiked = false) => new(
                 a.Guid,
@@ -80,11 +83,24 @@ namespace Triptales.Webapi.Services
                 c.Comments.Count > 0 && subComments ? c.Comments.Select(s => ToPostCommentDto(s, subComments: false)).ToList() : [],
                 c.Comments.Count,
                 c.Likes.Count,
-                userLiked);
+                userLiked,
+                c.IsDeleted);
 
         private static List<PostRouteDto> ToPostRouteDtos(Post a, int? dayIndex) =>
             a.Routes.Where(r => r.DayIndex == dayIndex).Select(r => new PostRouteDto(r.Guid, r.Name, r.Segments)).ToList();
 
         public PostDayDto ToPostDayDto(Post.Day d, List<PostRouteDto> routes) => new(d.Title, d.Description, d.Date.ToString(), d.Pictures.ToList(), d.Places, routes);
+
+        public NotificationDto ToNotificationDto(Notification n) => new(
+            n.Guid,
+            n.Read,
+            n.CreatedAt,
+            n.Type.ToString(),
+            ToNotificationContextDro(n.Context));
+
+        public NotificationContextDto ToNotificationContextDro(NotificationContext c) => new(
+            c.Causer is not null ? ToUserPublicSmallDto(c.Causer) : null,
+            c.Post is not null ? ToPostSmallDto(c.Post) : null,
+            c.Comment is not null ? ToPostCommentDto(c.Comment) : null);
     }
 }

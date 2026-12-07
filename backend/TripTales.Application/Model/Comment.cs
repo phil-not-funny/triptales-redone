@@ -25,5 +25,6 @@ namespace Triptales.Application.Model
         public DateOnly CreatedAt { get; set; }
         public List<Comment> Comments { get; } = new();
         public List<User> Likes { get; } = new();
+        public bool IsDeleted { get; set; } = false;
     }
 }

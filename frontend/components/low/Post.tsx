@@ -71,6 +71,8 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
           <div className="flex items-center gap-2">
             <Avatar
               user={post.author}
+              linkToProfile
+              linkLabel={post.author.username}
               className="h-8! w-8!"
               textClassName="text-sm!"
             />
@@ -89,7 +91,7 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
             {t("postedOn")} {formatDateString(post.createdAt)}
           </span>
         </div>
-        <div className="text-muted-foreground flex items-center space-x-4 rounded-lg bg-muted p-3 text-sm">
+        <div className="text-muted-foreground bg-muted flex items-center space-x-4 rounded-lg p-3 text-sm">
           <Calendar className="text-muted-foreground h-4 w-4" />
           <div>
             <span className="font-medium">{t("start")}:</span>{" "}
@@ -166,7 +168,7 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
             <h3 className="text-foreground mb-4 text-lg font-semibold">
               {tMap("title")}
             </h3>
-            <TripMap groups={mapGroups} className="h-[28rem]" />
+            <TripMap groups={mapGroups} className="h-112" />
           </div>
         )}
       </CardContent>

@@ -1,6 +1,8 @@
 import {
   CommentPostRequest,
   CreatePostRequest,
+  DeleteCommentResponse,
+  isDeleteCommentResponse,
   isPostCommentResponse,
   isPostResponse,
   isPostResponseSmall,

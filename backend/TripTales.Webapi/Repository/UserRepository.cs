@@ -14,11 +14,13 @@ namespace Triptales.Repository
     {
         private readonly TripTalesContext _db;
         private readonly IFileService _fileService;
+        private readonly NotificationRepository _notifRepository;
 
-        public UserRepository(TripTalesContext db, IFileService fileService)
+        public UserRepository(TripTalesContext db, IFileService fileService, NotificationRepository notificationRepository)
         {
             _db = db;
             _fileService = fileService;
+            _notifRepository = notificationRepository;
         }
 
         public async Task<bool> Delete(Guid guid)
@@ -59,6 +61,10 @@ namespace Triptales.Repository
         public async Task ToggleFollow(User follower, User target)
         {
             follower.Following.Toggle(target);
+
+            bool isFollowing = follower.Following.Contains(target);
+            await _notifRepository.SyncNotification(isFollowing, new(target, NotificationType.FOLLOW, NotificationContext.ForCauser(follower)));
+
             await _db.SaveChangesAsync();
         }
 
@@ -72,6 +78,7 @@ namespace Triptales.Repository
             if (user is null) return false;
 
             user.Verified = verified;
+            await _notifRepository.Insert(new(user, verified ? NotificationType.VERIFY : NotificationType.NO_VERIFY, new()));
             await _db.SaveChangesAsync();
             return true;
         }
