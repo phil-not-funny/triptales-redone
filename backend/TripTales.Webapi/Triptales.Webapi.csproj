@@ -5,11 +5,13 @@
     <Nullable>enable</Nullable>
 	  <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 	  <RootNamespace>proxreal_backend</RootNamespace>
+    <UserSecretsId>31e44f45-8c7c-4a13-8485-9d9406f17ee8</UserSecretsId>
   </PropertyGroup>
 
 	<ItemGroup>
 		<PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.*" />
 		<PackageReference Include="Bogus" Version="34.*" />
+		<PackageReference Include="Cronos" Version="0.13.0" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="8.*" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.*" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.SQLServer" Version="8.*" />
