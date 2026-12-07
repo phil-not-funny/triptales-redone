@@ -49,7 +49,7 @@ npm ci
 ```
 
 **Changes to _package-lock.json_ and _package.json_ may only be done with a PR!**
-(Which you shuld do with every change btw)
+(Which you should do with every change btw)
 
 ## Starting the Application
 
