@@ -18,8 +18,10 @@ import { LANGUAGES } from "@/i18n/utils";
 
 export default function LanguageSwitcher({
   asSideBarItem = false,
+  minimal: minimal = false,
 }: {
   asSideBarItem?: boolean;
+  minimal?: boolean;
 }) {
   const router = useRouter();
   const currentLocale = useLocale();
@@ -67,15 +69,19 @@ export default function LanguageSwitcher({
         <DynamicButton
           variant="outline"
           className={cn(
-            "w-full justify-start transition-colors duration-200",
+            "justify-start transition-colors duration-200",
             asSideBarItem ? "text-sidebar-foreground" : "text-foreground",
           )}
           disabled={isChanging}
         >
-          <Globe className="mr-3 h-5 w-5" />
-          <span>
-            {t("language")}: {currentLanguage.flag} {currentLanguage.name}
-          </span>
+          <currentLanguage.flag
+            className={`h-5 w-5 ${minimal ? "mr-0" : "mr-3"}`}
+          />
+          {!minimal && (
+            <span>
+              {t("language")}: {currentLanguage.name}
+            </span>
+          )}
         </DynamicButton>
       </PopoverTrigger>
       <PopoverContent align="center" className="w-fit p-2">
@@ -93,7 +99,9 @@ export default function LanguageSwitcher({
                   : "",
               )}
             >
-              <span className="text-lg">{language.flag}</span>
+              <span className="text-lg">
+                <language.flag />
+              </span>
               <span>{language.name}</span>
               {currentLocale === language.code ? (
                 <Check className="h-4 w-4" />

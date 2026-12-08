@@ -16,6 +16,7 @@ import {
   UserPlus,
   type LucideIcon,
 } from "lucide-react";
+import Sorry from "@/components/low/Sorry";
 
 const notificationIcons: Record<NotificationResponse["type"], LucideIcon> = {
   FOLLOW: UserPlus,
@@ -72,13 +73,8 @@ export default function InboxPage() {
 
   return (
     <section className="flex w-full flex-col items-center gap-6 xl:w-4xl">
-      <h1 className="text-4xl font-bold">{t("title")}</h1>
       {loading && <Loading />}
-      {loadError && (
-        <p role="alert" className="text-destructive">
-          {t("loadError")}
-        </p>
-      )}
+      {loadError && <Sorry>{t("loadError")}</Sorry>}
       {!loading && !loadError && notifications.length === 0 && (
         <p className="text-muted-foreground">{t("empty")}</p>
       )}

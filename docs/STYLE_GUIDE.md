@@ -89,3 +89,11 @@ Avatar fallbacks are a deliberate exception: use `bg-gray-200 text-gray-700`
 (`dark:bg-gray-700 dark:text-gray-100`) to keep the empty avatar placeholder
 neutral and recognizable, rather than treating it as a general muted surface.
 These are set once in `components/ui/avatar.tsx`.
+
+## Form widths
+
+Page-level forms should use `w-full max-w-4xl px-3 md:px-0` so forms such as
+post creation/editing and settings share the same maximum width and horizontal
+gutters. Keep individual fields full width within that container; use grids or
+other internal layout for grouped controls instead of changing the page-level
+form width.

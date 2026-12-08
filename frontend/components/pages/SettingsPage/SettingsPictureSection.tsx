@@ -27,7 +27,7 @@ const SettingsPictureSection: React.FC<UserSettingsProps> = ({ user }) => {
   };
 
   return (
-    <div className="w-full max-w-xl space-y-4 px-3 md:px-0">
+    <div className="w-full max-w-4xl space-y-4 px-3 md:px-0">
       <h2 className="text-foreground text-center text-xl font-semibold">
         {t("imagesCustomization")}
       </h2>
