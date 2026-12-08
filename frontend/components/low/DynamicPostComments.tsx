@@ -7,7 +7,7 @@ import PostService from "@/lib/services/postService";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader } from "../ui/card";
 import { Textarea } from "../ui/textarea";
-import { MessageCirclePlus } from "lucide-react";
+import { Loader2, MessageCirclePlus } from "lucide-react";
 import { Button } from "../ui/button";
 import Avatar from "./Avatar";
 import useUser from "@/hooks/useUser";
@@ -20,6 +20,7 @@ interface Props {
 const DynamicPostComments: React.FC<Props> = ({ post }) => {
   const [commentContent, setCommentContent] = useState<string>("");
   const [comments, setComments] = useState<PostCommentResponse[]>([]);
+  const [sending, setSending] = useState<boolean>(false);
   const { user } = useUser();
   const t = useTranslations("Comment");
   const tCommon = useTranslations("Common");
@@ -28,11 +29,13 @@ const DynamicPostComments: React.FC<Props> = ({ post }) => {
 
   const handleCommentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isEmpty) return;
+    if (isEmpty || sending) return;
+    setSending(true);
     const response = await PostService.commentPost({
       content: commentContent,
       post: post!.guid,
     });
+    setSending(false);
     if (response) {
       setCommentContent("");
       setComments((prev) => [response, ...prev]);
@@ -91,8 +94,17 @@ const DynamicPostComments: React.FC<Props> = ({ post }) => {
                   rows={3}
                 />
                 <div className="mt-2 flex justify-end">
-                  <Button type="submit" size="sm" disabled={isEmpty}>
-                    <MessageCirclePlus /> {tCommon("postComment")}
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={isEmpty || sending}
+                  >
+                    {sending ? (
+                      <Loader2 className="animate-spin" />
+                    ) : (
+                      <MessageCirclePlus />
+                    )}{" "}
+                    {tCommon("postComment")}
                   </Button>
                 </div>
               </div>
