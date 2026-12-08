@@ -47,15 +47,21 @@ const CardPageTransistion: React.FC<Props> = ({
         className={className}
         key={key}
       >
-        <FrozenRouter>{children}</FrozenRouter>
+        <FrozenRouter routeKey={key}>{children}</FrozenRouter>
       </MotionDiv>
     </AnimatePresence>
   );
 };
-function FrozenRouter(props: { children: React.ReactNode }) {
+
+function FrozenRouter(props: { children: React.ReactNode; routeKey: string }) {
   const context = useContext(LayoutRouterContext ?? {});
-  // The context of the page being animated out must not follow the new route.
-  const [frozen] = useState(context);
+  const currentKey = usePathname();
+  const [frozen, setFrozen] = useState(context);
+  const isCurrentRoute = props.routeKey === currentKey;
+
+  if (isCurrentRoute && frozen !== context) {
+    setFrozen(context);
+  }
 
   return (
     <LayoutRouterContext.Provider value={frozen}>

@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormInput } from "../low/FormInput";
-import { useTranslations } from 'next-intl';
+import { useTranslations } from "next-intl";
 
 export function RegisterForm() {
   const router = useRouter();
@@ -28,11 +28,17 @@ export function RegisterForm() {
         .regex(/^[a-z0-9._]+$/, {
           message: t("validation.usernameFormat"),
         }),
-      password: z.string().min(8, {
-        message: t("validation.passwordMinLength"),
-      }).regex(/^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/, {
-        message: t("validation.passwordFormat")
-      }),
+      password: z
+        .string()
+        .min(8, {
+          message: t("validation.passwordMinLength"),
+        })
+        .regex(
+          /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[!@#$%^&*])[A-Za-z\d!@#$%^&*]{8,}$/,
+          {
+            message: t("validation.passwordFormat"),
+          },
+        ),
       confirmPassword: z.string().min(1, {
         message: t("validation.confirmPasswordRequired"),
       }),
@@ -101,7 +107,7 @@ export function RegisterForm() {
           label={t("displayName")}
           required
         />
-        <Button type="submit" disabled={loading}>
+        <Button type="submit" disabled={loading} className="mt-2">
           {loading && <Loader2 className="animate-spin" />} {t("createAccount")}
         </Button>
       </form>

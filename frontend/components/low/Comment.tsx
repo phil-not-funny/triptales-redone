@@ -8,7 +8,7 @@ import { useState } from "react";
 import PostService from "@/lib/services/postService";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
-import CommentReplyForm from "./CommentReplyForm";
+import CommentReplyForm from "../forms/CommentReplyForm";
 import useUser from "@/hooks/useUser";
 import { useTranslations } from "next-intl";
 

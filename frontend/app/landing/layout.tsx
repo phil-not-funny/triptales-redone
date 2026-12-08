@@ -10,7 +10,7 @@ export default function LandingLayout({
 }>) {
   return (
     <Fragment>
-      <div className="fixed inset-0 z-0 w-screen h-screen overflow-hidden">
+      <div className="fixed inset-0 z-0 h-screen w-screen overflow-hidden">
         <Image
           src={"/images/default-background.jpg"}
           fill
@@ -42,7 +42,9 @@ export default function LandingLayout({
       </div>
       <div className="absolute z-10 h-full w-full max-w-screen overflow-hidden">
         <CardPageTransistion className="h-full w-full">
-          {children}
+          <div className="z-20 flex h-full w-full items-center justify-center">
+            {children}
+          </div>
         </CardPageTransistion>
       </div>
     </Fragment>

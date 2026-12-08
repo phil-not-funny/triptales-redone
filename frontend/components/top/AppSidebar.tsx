@@ -187,7 +187,7 @@ export default function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarContent>
             <LanguageSwitcher asSideBarItem />
-            <ThemeSwitcher />
+            <ThemeSwitcher asSideBarItem />
           </SidebarContent>
         </SidebarGroup>
       </SidebarContent>
