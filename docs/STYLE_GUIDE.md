@@ -85,6 +85,7 @@ reserved fixed colors are appropriate only for deliberately fixed-color
 content such as the white controls over the dark image viewer. Do not use
 `bg-transparent` as a replacement for a required surface.
 
-Avatar fallbacks are a deliberate exception: use `bg-gray-200` to keep the
-empty avatar placeholder neutral and recognizable, rather than treating it as
-a general muted surface.
+Avatar fallbacks are a deliberate exception: use `bg-gray-200 text-gray-700`
+(`dark:bg-gray-700 dark:text-gray-100`) to keep the empty avatar placeholder
+neutral and recognizable, rather than treating it as a general muted surface.
+These are set once in `components/ui/avatar.tsx`.
