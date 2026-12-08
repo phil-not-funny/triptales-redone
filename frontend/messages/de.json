@@ -13,6 +13,9 @@
     "userOptions": "Benutzeroptionen",
     "language": "Sprache",
     "languageUnavailable": "Sprache noch nicht verfügbar",
+    "preferences": "Präferenzen",
+    "darkMode": "Dunkelmodus",
+    "lightMode": "Hellmodus",
     "unreadCount": "{count, plural, one {# ungelesene Benachrichtigung} other {# ungelesene Benachrichtigungen}}"
   },
   "Home": {
