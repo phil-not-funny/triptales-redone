@@ -7,8 +7,9 @@ import {
   Oswald,
 } from "next/font/google";
 import "./globals.css";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/toaster";
 import { NextIntlClientProvider } from "next-intl";
+import { ThemeProvider } from "next-themes";
 
 const nunitoSans = Nunito_Sans({
   variable: "--font-nunito-sans",
@@ -51,14 +52,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${nunitoSans.variable} ${oswald.variable} ${libreFranklin.variable} ${inter.variable} ${ibmPlexSerif.variable} font-body relative min-h-screen text-foreground antialiased`}
       >
-        <NextIntlClientProvider>
-          <div className="h-full w-full">{children}</div>
-          <Toaster />
-        </NextIntlClientProvider>
+        <ThemeProvider
+          attribute={["class", "data-color-mode"]}
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <NextIntlClientProvider>
+            <div className="h-full w-full">{children}</div>
+            <Toaster />
+          </NextIntlClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

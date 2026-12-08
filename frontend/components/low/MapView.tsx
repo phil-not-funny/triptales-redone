@@ -371,6 +371,9 @@ export function MapView({
         },
       });
       map = created;
+      created.setMissingStyleImageResolver((id) => {
+        created.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
+      });
       created.addControl(new lib.NavigationControl({ showCompass: false }));
       created.addControl(
         new lib.FullscreenControl({ container: frame.current ?? undefined }),

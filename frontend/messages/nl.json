@@ -13,6 +13,9 @@
     "userOptions": "Gebruikersopties",
     "language": "Taal",
     "languageUnavailable": "Taal nog niet beschikbaar",
+    "preferences": "Voorkeuren",
+    "darkMode": "Donkere modus",
+    "lightMode": "Lichte modus",
     "unreadCount": "{count, plural, one {# ongelezen melding} other {# ongelezen meldingen}}"
   },
   "Home": {
@@ -222,7 +225,8 @@
     "postSuccess": "Reactie succesvol geplaatst!",
     "postError": "Reactie kon niet worden geplaatst. Probeer het later opnieuw.",
     "deleteSuccess": "Reactie succesvol verwijderd!",
-    "deleteError": "Reactie kon niet worden verwijderd. Probeer het later opnieuw."
+    "deleteError": "Reactie kon niet worden verwijderd. Probeer het later opnieuw.",
+    "deletedComment": "Deze reactie is verwijderd."
   },
   "UserProfile": {
     "about": "Over",
