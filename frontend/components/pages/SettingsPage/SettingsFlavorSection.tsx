@@ -8,7 +8,7 @@ export const SettingsFlavorSection: React.FC<UserSettingsProps> = ({ user }) => 
   const t = useTranslations("Settings");
   
   return (
-    <div className="w-full max-w-xl px-3 md:px-0">
+    <div className="w-full max-w-4xl px-3 md:px-0">
       <h2 className="text-foreground text-center text-xl font-semibold">
         {t("customization")}
       </h2>
