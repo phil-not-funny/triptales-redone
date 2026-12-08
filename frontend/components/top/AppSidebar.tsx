@@ -32,6 +32,7 @@ import UserService, {
 import { NOTIFICATIONS_READ_EVENT } from "@/lib/services/notificationService";
 import Avatar from "../low/Avatar";
 import LanguageSwitcher from "../low/LanguageSwitcher";
+import ThemeSwitcher from "../low/ThemeSwitcher";
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
@@ -182,10 +183,11 @@ export default function AppSidebar() {
         ))}
         <SidebarGroup>
           <SidebarGroupLabel className="text-sidebar-foreground/70 px-4 text-sm font-medium">
-            {t("language")}
+            {t("preferences")}
           </SidebarGroupLabel>
           <SidebarContent>
             <LanguageSwitcher asSideBarItem />
+            <ThemeSwitcher />
           </SidebarContent>
         </SidebarGroup>
       </SidebarContent>

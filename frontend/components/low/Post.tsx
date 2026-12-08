@@ -104,7 +104,7 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
           </div>
         </div>
       </CardHeader>
-      <CardContent data-color-mode="light" className="p-6">
+      <CardContent className="p-6">
         <PictureGallery
           pictures={
             embed ? (post.picture ? [post.picture] : []) : post.pictures

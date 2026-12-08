@@ -13,6 +13,9 @@
     "userOptions": "User Options",
     "language": "Language",
     "languageUnavailable": "Language not available yet",
+    "preferences": "Preferences",
+    "darkMode": "Dark mode",
+    "lightMode": "Light mode",
     "unreadCount": "{count, plural, one {# unread notification} other {# unread notifications}}"
   },
   "Home": {

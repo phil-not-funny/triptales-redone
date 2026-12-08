@@ -13,10 +13,10 @@ export default function LandingLayout({
       <div className="fixed inset-0 z-0 w-screen h-screen overflow-hidden">
         <Image
           src={"/images/default-background.jpg"}
-          width={1920}
-          height={1080}
+          fill
+          sizes="100vw"
           alt="Picture by Claudio Testa on Unsplash"
-          className="z-0 w-full h-full object-cover blur-xs sepia-50"
+          className="z-0 object-cover blur-xs sepia-50"
           priority
         />
       </div>

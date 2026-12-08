@@ -73,8 +73,10 @@ export function FormInput<T extends FieldValues>({
                 commands={commands
                   .getCommands()
                   .filter((i) => i.name !== "image" && i.name !== "comment")}
-                className={cn("text-foreground leading-relaxed", className)}
-                data-color-mode="light"
+                className={cn(
+                  "text-foreground leading-relaxed [--md-editor-background-color:transparent]! [&_.wmde-markdown]:bg-transparent!",
+                  className,
+                )}
                 overflow={false}
                 {...field}
               />
