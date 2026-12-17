@@ -6,27 +6,8 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export function convertToDate(dateString: string): Date {
-  const [year, month, day] = dateString.split(".").map(Number);
-
-  return new Date(year, month - 1, day);
-}
-
-export function convertToDateOnly(dateString: string): Date {
-  const [year, month, day] = dateString.split(".").map(Number);
-  return new Date(year, month - 1, day);
-}
-
-export function formatDateString(date: string): string {
-  return convertToDate(date).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
-
-export function formatDateOnlyString(date: string): string {
-  return convertToDateOnly(date).toLocaleDateString("en-US", {
+export function formatDateString(date: string, locale: string): string {
+  return parseDateOnlyString(date).toLocaleDateString(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -52,12 +33,12 @@ export function parseDateOnlyString(date: string): Date {
   return new Date(year, month - 1, day);
 }
 
-export function beautifyDate(date: Date | string): string {
-  return new Intl.DateTimeFormat("en-US", {
+export function beautifyDate(date: Date | string, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
     month: "long",
     day: "numeric",
     year: "numeric",
-  }).format(new Date(date));
+  }).format(typeof date === "string" ? parseDateOnlyString(date) : date);
 }
 
 export async function getCroppedImg(

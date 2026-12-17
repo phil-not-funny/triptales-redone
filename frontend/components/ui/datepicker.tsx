@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import { useLocale } from "next-intl";
 
-import { cn } from "@/lib/utils";
+import { beautifyDate, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -35,6 +35,7 @@ export function DatePicker({
   maxDate,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false);
+  const locale = useLocale();
 
   const handleSelect = (selectedDate: Date | undefined) => {
     onChange?.(selectedDate);
@@ -52,7 +53,7 @@ export function DatePicker({
           )}
         >
           <CalendarIcon />
-          {value ? format(value, "PPP") : <span>{children}</span>}
+          {value ? beautifyDate(value, locale) : <span>{children}</span>}
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0">

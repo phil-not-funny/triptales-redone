@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { Button } from "../ui/button";
 import CommentReplyForm from "../forms/CommentReplyForm";
 import useUser from "@/hooks/useUser";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 interface CommentProps {
   comment: PostCommentResponse;
@@ -35,6 +35,7 @@ const Comment: React.FC<CommentProps> = ({
   const { user, loggedIn, isAdmin } = useUser();
   const t = useTranslations("Comment");
   const tCommon = useTranslations("Common");
+  const locale = useLocale();
 
   const handleLike = async () => {
     const response = await PostService.likeComment(comment.guid);
@@ -146,7 +147,7 @@ const Comment: React.FC<CommentProps> = ({
               </Link>
             </div>
             <span className="text-muted-foreground text-xs">
-              {formatDateString(comment.createdAt)}
+              {formatDateString(comment.createdAt, locale)}
             </span>
           </div>
           <p

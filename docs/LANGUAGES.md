@@ -88,5 +88,5 @@ The `Translations` workflow runs `check.mjs` on every pull request that touches 
 ## Adding a language
 
 1. Create `frontend/messages/<code>.json` containing `{}`, e.g. `fr.json`.
-2. Add the language to `LANGUAGES` in `frontend/i18n/utils.ts`, so it shows up in the language switcher.
+2. Add the language to `LANGUAGES` in `frontend/i18n/utils.ts`, so it shows up in the language switcher. `calendar` is the matching `date-fns` locale for the date pickers.
 3. Translate it with the tool. Everything not translated yet is shown in English.

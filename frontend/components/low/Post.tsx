@@ -23,7 +23,7 @@ import { DayBadge } from "./DayBadge";
 import { TripMap } from "./TripMap";
 import { dayColor, toDayGroup, toTripGroup } from "@/lib/trip";
 //import { useTranslations } from 'next-intl/server';
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 interface EmbeddedPostProps {
   // props when embed is true
@@ -45,6 +45,7 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
   const t = useTranslations("Post");
   const tCommon = useTranslations("Common");
   const tMap = useTranslations("Map");
+  const locale = useLocale();
 
   const mapGroups = embed
     ? []
@@ -88,19 +89,19 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
           </div>
           <span className="mx-2">•</span>
           <span>
-            {t("postedOn")} {formatDateString(post.createdAt)}
+            {t("postedOn")} {formatDateString(post.createdAt, locale)}
           </span>
         </div>
         <div className="text-muted-foreground bg-muted flex items-center space-x-4 rounded-lg p-3 text-sm">
           <Calendar className="text-muted-foreground h-4 w-4" />
           <div>
             <span className="font-medium">{t("start")}:</span>{" "}
-            {formatDateString(post.startDate)}
+            {formatDateString(post.startDate, locale)}
           </div>
           <div className="bg-border h-2 w-2 rounded-full"></div>
           <div>
             <span className="font-medium">{t("end")}:</span>{" "}
-            {formatDateString(post.endDate)}
+            {formatDateString(post.endDate, locale)}
           </div>
         </div>
       </CardHeader>
@@ -131,7 +132,7 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
                         {tCommon("day")} {index + 1}: {day.title}
                       </span>
                       <span className="text-muted-foreground text-sm">
-                        {beautifyDate(day.date)}
+                        {beautifyDate(day.date, locale)}
                       </span>
                     </div>
                   </AccordionTrigger>
