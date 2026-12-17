@@ -105,7 +105,9 @@ using (var scope = app.Services.CreateScope())
         if (app.Environment.IsDevelopment())
             db.Database.EnsureDeleted();
         db.Database.EnsureCreated();
-        db.SeedDatabase();
+        // Demo data with well-known passwords; seeding a database that already has it would fail.
+        if (app.Environment.IsDevelopment())
+            db.SeedDatabase();
     }
 }
 

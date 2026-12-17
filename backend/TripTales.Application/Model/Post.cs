@@ -68,7 +68,7 @@ namespace Triptales.Application.Model
             return Routes.Where(r => r.DayIndex is null && !ofPost.Contains(r.Guid)).ToList();
         }
 
-        private IEnumerable<string> AllPictures() => Pictures.Concat(Days.SelectMany(d => d.Pictures));
+        public IEnumerable<string> AllPictures() => Pictures.Concat(Days.SelectMany(d => d.Pictures));
 
         public class Day(string title, string description, DateOnly date)
         {

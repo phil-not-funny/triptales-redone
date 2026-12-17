@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Triptales.Application.Model;
 using Triptales.Repository;
 using Triptales.Webapi.Infrastructure;
+using Triptales.Webapi.Services;
 
 namespace Triptales.Application.Tests
 {
@@ -12,10 +13,8 @@ namespace Triptales.Application.Tests
         [Fact]
         public async Task Delete_WithOwnedContext_RemovesNotification()
         {
-            var options = new DbContextOptionsBuilder<TripTalesContext>()
-                .UseInMemoryDatabase(Guid.NewGuid().ToString())
-                .Options;
-            await using var db = new TripTalesContext(options);
+            using var database = new TestDatabase();
+            await using var db = database.CreateContext();
             var recipient = new User("recipient", "recipient@example.com", "P@ssword1", "Recipient")
             {
                 Guid = Guid.NewGuid()
@@ -45,10 +44,8 @@ namespace Triptales.Application.Tests
         [Fact]
         public async Task CommentNotifications_OnNestedComments_IncludeOwningPost()
         {
-            var options = new DbContextOptionsBuilder<TripTalesContext>()
-                .UseInMemoryDatabase(Guid.NewGuid().ToString())
-                .Options;
-            await using var db = new TripTalesContext(options);
+            using var database = new TestDatabase();
+            await using var db = database.CreateContext();
             var author = new User("author", "author@example.com", "P@ssword1", "Author")
             {
                 Guid = Guid.NewGuid()
@@ -105,7 +102,7 @@ namespace Triptales.Application.Tests
             };
             Assert.True(await repository.Insert(replyToNested));
 
-            await using var readDb = new TripTalesContext(options);
+            await using var readDb = database.CreateContext();
             var notifications = await new NotificationRepository(readDb).GetForUser(author.Guid);
             Assert.Equal(2, notifications.Count);
             Assert.All(notifications, item =>
@@ -114,6 +111,67 @@ namespace Triptales.Application.Tests
                 Assert.NotNull(item.Context.Post?.Author);
                 Assert.NotNull(item.Context.Comment?.Author);
             });
+        }
+
+        [Fact]
+        public async Task ReadAllForUser_WhenOthersHaveUnread_ShouldOnlyReadOwn()
+        {
+            using var database = new TestDatabase();
+            await using var db = database.CreateContext();
+            var user = new User("reader", "reader@example.com", "P@ssword1", "Reader");
+            var other = new User("other", "other@example.com", "P@ssword2", "Other");
+            db.Notifications.Add(new(user, NotificationType.VERIFY, new()));
+            db.Notifications.Add(new(other, NotificationType.VERIFY, new()));
+            await db.SaveChangesAsync();
+            var sut = new NotificationRepository(db);
+
+            Assert.True(await sut.ReadAllForUser(user.Guid));
+
+            Assert.Equal(0, sut.GetUnreadCountForUser(user.Guid));
+            Assert.Equal(1, sut.GetUnreadCountForUser(other.Guid));
+        }
+
+        [Fact]
+        public async Task Delete_PostOrCommentWithNotifications_ShouldRemoveThemToo()
+        {
+            using var database = new TestDatabase();
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            var author = new User("author", "author@example.com", "P@ssword1", "Author");
+            var fan = new User("fan1", "fan@example.com", "P@ssword2", "Fan");
+            var post = new Post("A trip", "Trip details", author, today, today);
+            var comment = new Comment(fan, "Nice", post: post);
+            await using (var db = database.CreateContext())
+            {
+                db.AddRange(author, fan, post);
+                await db.SaveChangesAsync();
+                var (posts, comments) = CreateRepositories(db);
+                await posts.ToggleLike(post, fan);
+                await comments.Insert(comment);
+                await comments.Insert(new Comment(author, "Thanks", comment));
+                await comments.Insert(new Comment(fan, "Second", post: post));
+                Assert.Equal(4, await db.Notifications.CountAsync());
+            }
+
+            await using (var db = database.CreateContext())
+                Assert.True(await CreateRepositories(db).Comments.Delete(comment.Guid));
+            await using (var db = database.CreateContext())
+                Assert.Equal(2, await db.Notifications.CountAsync());
+
+            await using (var db = database.CreateContext())
+                Assert.True(await CreateRepositories(db).Posts.Delete(post.Guid));
+            await using (var db = database.CreateContext())
+            {
+                Assert.Empty(await db.Notifications.ToListAsync());
+                Assert.Empty(await db.Comments.ToListAsync());
+                Assert.Empty(await db.Posts.ToListAsync());
+            }
+        }
+
+        private static (PostRepository Posts, CommentRepository Comments) CreateRepositories(TripTalesContext db)
+        {
+            var notifications = new NotificationRepository(db);
+            var comments = new CommentRepository(db, notifications);
+            return (new PostRepository(db, comments, new LocalFileService(), notifications), comments);
         }
     }
 }

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
@@ -105,11 +107,19 @@ namespace Triptales.Webapi.Controllers
             var authenticated = await GetAuthenticatedOrDefault();
             if (authenticated is null)
                 return Unauthorized();
+            if (flavor.Username != authenticated.Username && await _repo.UsernameExists(flavor.Username))
+                return BadRequest("Username already exists");
+
             authenticated.Username = flavor.Username;
             authenticated.DisplayName = flavor.DisplayName;
             authenticated.Biography = flavor.Biography;
             authenticated.PlaceOfResidence = flavor.PlaceOfResidence;
             authenticated.FavoriteDestination = flavor.FavoriteDestination;
+
+            var results = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(authenticated, new ValidationContext(authenticated), results, validateAllProperties: true))
+                return BadRequest(results);
+
             await _repo.Update(authenticated);
             return Ok();
         }

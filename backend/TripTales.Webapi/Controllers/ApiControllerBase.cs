@@ -1,3 +1,5 @@
+using System;
+using System.Security.Claims;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Triptales.Application.Model;
@@ -24,10 +26,10 @@ namespace Triptales.Webapi.Controllers
         /// <returns>The authenticated user, or <c>null</c> for anonymous requests.</returns>
         protected async Task<User?> GetAuthenticatedOrDefault()
         {
-            var identity = HttpContext.User.Identity;
-            if (identity is not { IsAuthenticated: true, Name: { } username }) return null;
-
-            return await _userService.GetUserByUsername(username);
+            // The "sub" claim, because the username can change while the token is still valid.
+            return Guid.TryParse(HttpContext.User.FindFirstValue(ClaimTypes.NameIdentifier), out var guid)
+                ? await _userService.GetUserByGuid(guid)
+                : null;
         }
     }
 }

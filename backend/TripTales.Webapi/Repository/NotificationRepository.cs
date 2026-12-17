@@ -103,7 +103,7 @@ namespace Triptales.Repository
 
         public async Task<bool> ReadAllForUser(Guid guid)
         {
-            var notifs = await _db.Notifications.Include(n => n.Recipient).Where(n => !n.Read).ToListAsync();
+            var notifs = await _db.Notifications.Include(n => n.Recipient).Where(n => n.Recipient.Guid == guid && !n.Read).ToListAsync();
             foreach (var notif in notifs)
             {
                 notif.MarkAsRead();

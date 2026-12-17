@@ -28,6 +28,7 @@ import Image from "next/image";
 import useUser from "@/hooks/useUser";
 import UserService, {
   USER_NOTIFICATIONS_UPDATED_EVENT,
+  USER_UPDATED_EVENT,
 } from "@/lib/services/userService";
 import { NOTIFICATIONS_READ_EVENT } from "@/lib/services/notificationService";
 import Avatar from "../low/Avatar";
@@ -60,7 +61,7 @@ export default function AppSidebar() {
   const unreadCount = updatedUnreadCount ?? user?.notifications ?? 0;
 
   useEffect(() => {
-    const refreshAfterRead = () => {
+    const refresh = () => {
       void refreshUser();
     };
     const updateUnreadCount = (event: Event) => {
@@ -68,13 +69,15 @@ export default function AppSidebar() {
       if (typeof count === "number") setUpdatedUnreadCount(count);
     };
 
-    window.addEventListener(NOTIFICATIONS_READ_EVENT, refreshAfterRead);
+    window.addEventListener(NOTIFICATIONS_READ_EVENT, refresh);
+    window.addEventListener(USER_UPDATED_EVENT, refresh);
     window.addEventListener(
       USER_NOTIFICATIONS_UPDATED_EVENT,
       updateUnreadCount,
     );
     return () => {
-      window.removeEventListener(NOTIFICATIONS_READ_EVENT, refreshAfterRead);
+      window.removeEventListener(NOTIFICATIONS_READ_EVENT, refresh);
+      window.removeEventListener(USER_UPDATED_EVENT, refresh);
       window.removeEventListener(
         USER_NOTIFICATIONS_UPDATED_EVENT,
         updateUnreadCount,

@@ -20,6 +20,7 @@ type LoginClientResponse = {
 
 export const USER_NOTIFICATIONS_UPDATED_EVENT =
   "triptales:user-notifications-updated";
+export const USER_UPDATED_EVENT = "triptales:user-updated";
 
 const toFormattedErrorMessage = (
   error: unknown,

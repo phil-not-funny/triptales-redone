@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Form } from "../ui/form";
 import { Button } from "../ui/button";
-import userService from "@/lib/services/userService";
+import userService, { USER_UPDATED_EVENT } from "@/lib/services/userService";
 import { toast } from "sonner";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -16,6 +16,7 @@ import { useTranslations } from 'next-intl';
 export function UserFlavorForm({ user }: { user: UserDetailedResponse }) {
   const [loading, setLoading] = useState<boolean>(false);
   const t = useTranslations("Forms.UserFlavorForm");
+  const tRegister = useTranslations("Forms.RegisterForm");
   const tCommon = useTranslations("Common");
 
   const formSchema = z.object({
@@ -23,6 +24,9 @@ export function UserFlavorForm({ user }: { user: UserDetailedResponse }) {
       .string()
       .min(1, {
         message: t("validation.usernameRequired"),
+      })
+      .min(4, {
+        message: tRegister("validation.usernameMinLength"),
       })
       .regex(/^[a-z0-9._]+$/, {
         message: t("validation.usernameFormat"),
@@ -88,6 +92,7 @@ export function UserFlavorForm({ user }: { user: UserDetailedResponse }) {
     setLoading(true);
     const response = await userService.putFlavor(values);
     if (response) {
+      window.dispatchEvent(new Event(USER_UPDATED_EVENT));
       toast.success(t("success"));
     } else {
       toast.error(t("error"));
