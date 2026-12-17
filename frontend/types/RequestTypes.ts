@@ -21,13 +21,16 @@ export type UserPrivateResponse = {
   profilePicture?: string;
   role: UserRole;
   notifications: number;
+  /** Guids of the users who follow each other with this user. */
+  friends: string[];
 };
 
 export type UserRole = "User" | "Admin";
 
 export const isUserPrivateResponse = (u: unknown): u is UserPrivateResponse =>
-  hasKeys(u, "guid", "username", "displayName", "email", "notifications") &&
-  typeof u.notifications === "number";
+  hasKeys(u, "guid", "username", "displayName", "email", "notifications", "friends") &&
+  typeof u.notifications === "number" &&
+  Array.isArray(u.friends);
 
 export type NotificationType =
   | "FOLLOW"

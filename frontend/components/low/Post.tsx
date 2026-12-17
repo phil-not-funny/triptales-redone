@@ -16,6 +16,7 @@ import {
   AccordionTrigger,
 } from "../ui/accordion";
 import Avatar from "./Avatar";
+import UserBadges from "./UserBadges";
 import { PostControls } from "./PostControls";
 import { MarkdownOnly } from "./MarkdownImplementation";
 import { PictureGallery } from "./PictureGallery";
@@ -86,6 +87,7 @@ const Post: React.FC<PostProps> = ({ post, embed }) => {
             {post.author.verified && (
               <Verified className="text-primary-saturated h-4 w-4" />
             )}
+            <UserBadges guid={post.author.guid} />
           </div>
           <span className="mx-2">•</span>
           <span>

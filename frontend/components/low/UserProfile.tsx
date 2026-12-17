@@ -5,6 +5,7 @@ import { PropsWithClassName } from "@/types/ComponentTypes";
 import { formatDateString } from "@/lib/utils";
 import Image from "next/image";
 import Avatar from "./Avatar";
+import UserBadges from "./UserBadges";
 import UserProfileControls from "./UserProfileControls";
 import { FollowerCount, UserFollowProvider } from "./UserFollowContext";
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -26,6 +27,7 @@ const UserProfileCardContent = async ({ user }: UserProfileProps) => {
             {user.verified && (
               <Verified className="text-primary-saturated h-6 w-6" />
             )}
+            <UserBadges guid={user.guid} />
           </div>
           <p className="text-muted-foreground mt-1 text-sm">@{user.username}</p>
           <div className="mt-3 flex items-center gap-4 text-sm">

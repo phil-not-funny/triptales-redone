@@ -1,6 +1,7 @@
 "use client";
 
 import Avatar from "@/components/low/Avatar";
+import UserBadges from "@/components/low/UserBadges";
 import Loading from "@/components/top/Loading";
 import useUser from "@/hooks/useUser";
 import NotificationService from "@/lib/services/notificationService";
@@ -172,7 +173,15 @@ export default function InboxPage() {
                   )}
                   <div className="flex min-w-0 flex-1 items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="text-foreground">{message}</p>
+                      <p className="text-foreground">
+                        {notification.context.causer && (
+                          <UserBadges
+                            guid={notification.context.causer.guid}
+                            className="mr-2"
+                          />
+                        )}
+                        {message}
+                      </p>
                       {(notification.type === "COMMENT_REPLY" ||
                         notification.type === "POST_COMMENT") &&
                         notification.context.comment && (
