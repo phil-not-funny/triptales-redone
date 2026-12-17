@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "../globals.css";
-import { Toaster } from "sonner";
 import AppSidebar from "@/components/top/AppSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import Footer from "@/components/top/Footer";
@@ -25,7 +24,6 @@ export default function RootLayout({
         <div className="min-h-screen w-full text-foreground">{children}</div>
         <Footer />
       </div>
-      <Toaster />
     </SidebarProvider>
   );
 }
