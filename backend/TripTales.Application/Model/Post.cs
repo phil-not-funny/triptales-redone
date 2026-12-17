@@ -18,7 +18,7 @@ namespace Triptales.Application.Model
 
         public Post(string title, string description, User author, DateOnly startDate, DateOnly endDate, List<Day> days) : this(title, description, author, startDate, endDate)
         {
-            Days = days;
+            SetDays(days);
         }
 
 #pragma warning disable CS8618
@@ -26,9 +26,10 @@ namespace Triptales.Application.Model
 #pragma warning restore CS8618
 
         public string Title { get; set; }
+        [MaxLength(5000)]
         public string Description { get; set; }
         public User Author { get; set; }
-        public DateOnly CreatedAt { get; set; } = DateOnly.FromDateTime(DateTime.Now);
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateOnly StartDate { get; set; }
         public DateOnly EndDate { get; set; }
         public List<string> Pictures { get; set; } = new();
@@ -52,10 +53,17 @@ namespace Triptales.Application.Model
             Pictures = pictures.Where(owned.Contains).ToList();
             foreach (var day in days)
                 day.Pictures = day.Pictures.Where(owned.Contains).ToList();
-            Days.Clear();
-            Days.AddRange(days);
+            SetDays(days);
 
             return owned.Except(AllPictures()).ToList();
+        }
+
+        private void SetDays(List<Day> days)
+        {
+            for (var i = 0; i < days.Count; i++)
+                days[i].Position = i;
+            Days.Clear();
+            Days.AddRange(days);
         }
 
         public List<PostRoute> AssignRoutes(List<Guid> ofPost, List<List<Guid>> ofDays)
@@ -63,15 +71,19 @@ namespace Triptales.Application.Model
             foreach (var route in Routes)
             {
                 var day = ofDays.FindIndex(d => d.Contains(route.Guid));
-                route.DayIndex = day < 0 ? null : day;
+                route.Day = day < 0 ? null : Days[day];
             }
-            return Routes.Where(r => r.DayIndex is null && !ofPost.Contains(r.Guid)).ToList();
+            return Routes.Where(r => r.Day is null && !ofPost.Contains(r.Guid)).ToList();
         }
+
+        public IEnumerable<Comment> TopLevelComments() => Comments.Where(c => c.ParentId is null);
 
         public IEnumerable<string> AllPictures() => Pictures.Concat(Days.SelectMany(d => d.Pictures));
 
         public class Day(string title, string description, DateOnly date)
         {
+            public int Id { get; set; }
+            public int Position { get; set; }
             public string Title { get; set; } = title;
             [MaxLength(5000, ErrorMessage = "Day description does not meet Requirements. Max Length = 5000")]
             public string Description { get; set; } = description;

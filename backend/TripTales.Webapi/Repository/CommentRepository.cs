@@ -23,7 +23,7 @@ namespace Triptales.Repository
         {
             var comment = await _db.Comments.FirstOrDefaultAsync(c => c.Guid == guid);
             if (comment is null) return false;
-            await RemoveWithDescendants(comment);
+            _db.Comments.Remove(comment);
             await _db.SaveChangesAsync();
             return true;
         }
@@ -35,24 +35,6 @@ namespace Triptales.Repository
             comment.IsDeleted = true;
             comment.Content = "[deleted]";
             await _db.SaveChangesAsync();
-        }
-
-        /// <summary>
-        /// Marks a comment, its complete reply tree and all of their like rows and
-        /// notifications as deleted, deepest reply first. Every foreign key in the model is configured
-        /// as RESTRICT (see TripTalesContext.OnModelCreating), so dependents have to be
-        /// removed explicitly or SQLite rejects the delete. Does not call SaveChanges.
-        /// </summary>
-        public async Task RemoveWithDescendants(Comment comment)
-        {
-            await _db.Entry(comment).Collection(c => c.Comments).LoadAsync();
-            foreach (var reply in comment.Comments.ToList())
-                await RemoveWithDescendants(reply);
-
-            await _db.Entry(comment).Collection(c => c.Likes).LoadAsync();
-            comment.Likes.Clear();
-            _db.RemoveRange(await _db.Notifications.Where(n => n.Context.Comment!.Guid == comment.Guid).ToListAsync());
-            _db.Comments.Remove(comment);
         }
 
         public async Task<bool> HasDescendants(Guid guid)
@@ -93,8 +75,7 @@ namespace Triptales.Repository
             comment.Likes.Toggle(user);
             var isLiked = comment.Likes.Contains(user);
 
-            var post = await FindPostForComment(comment);
-            await _notifRepository.SyncNotification(isLiked, new(comment.Author, NotificationType.COMMENT_LIKE, NotificationContext.ForCommentReply(comment, user, post)));
+            await _notifRepository.SyncNotification(isLiked, new(comment.Author, NotificationType.COMMENT_LIKE, NotificationContext.ForComment(comment, user)));
             await _db.SaveChangesAsync();
         }
 
@@ -104,32 +85,12 @@ namespace Triptales.Repository
             bool success = await _db.SaveChangesAsync().ContinueWith(t => t.Result > 0);
             if (success)
             {
-                if (entity.Post is not null)
-                    await _notifRepository.Insert(new(entity.Post.Author, NotificationType.POST_COMMENT, NotificationContext.ForPostComment(entity, entity.Author)));
-                else if (entity.Parent is not null)
-                {
-                    var post = await FindPostForComment(entity);
-                    await _notifRepository.Insert(new(entity.Parent.Author, NotificationType.COMMENT_REPLY, NotificationContext.ForCommentReply(entity, entity.Author, post)));
-                }
+                var (recipient, type) = entity.Parent is null
+                    ? (entity.Post.Author, NotificationType.POST_COMMENT)
+                    : (entity.Parent.Author, NotificationType.COMMENT_REPLY);
+                await _notifRepository.Insert(new(recipient, type, NotificationContext.ForComment(entity, entity.Author)));
             }
             return success;
-        }
-
-        private async Task<Post?> FindPostForComment(Comment comment)
-        {
-            var current = comment;
-            while (current.Post is null && current.Parent is not null)
-            {
-                var parentGuid = current.Parent.Guid;
-                var parent = await _db.Comments
-                    .Include(c => c.Post)
-                    .Include(c => c.Parent)
-                    .FirstOrDefaultAsync(c => c.Guid == parentGuid);
-                if (parent is null) return null;
-                current = parent;
-            }
-
-            return current.Post;
         }
 
         public Task<bool> Update(Comment entity)

@@ -118,6 +118,65 @@ namespace Triptales.Application.Tests
             Assert.Equal(new[] { "Second", "First" }, Assert.IsType<PostDto>(post.Value).Comments.Select(c => c.Content));
         }
 
+        [Fact]
+        public async Task Days_ShouldKeepTheirOrderAndRoutes()
+        {
+            var random = new Random(1);
+            string Text() => new(Enumerable.Range(0, 1800).Select(_ => (char)random.Next(33, 126)).ToArray());
+            var titles = new[] { "d0", "d1", "d2", "d3", "d4" };
+            Guid guid;
+            await using (var db = _database.CreateContext())
+                guid = (Guid)Assert.IsType<OkObjectResult>(await CreateControllers(db).Posts.AddPost(
+                    new("Trip", Text(), "2026-12-01", "2026-12-05", titles.Select(t => new AddPostDayCmd(t, Text(), "2026-12-01")).ToList()))).Value!;
+
+            await using (var db = _database.CreateContext())
+            {
+                var post = (await CreateControllers(db).Repository.GetWithAuthor(guid))!;
+                post.Days[0].Pictures.Add("Images/a.jpg");
+                post.Routes.Add(new PostRoute("hike", "", new()) { Day = post.Days[0] });
+                await db.SaveChangesAsync();
+            }
+            var days = await GetDays();
+            Assert.Equal(titles, days.Select(d => d.Title));
+            var route = Assert.Single(days[0].Routes).Guid;
+
+            var reversed = days.AsEnumerable().Reverse()
+                .Select(d => new UpdatePostDayCmd(d.Title, d.Description, "2026-12-01", d.Pictures, d.Places, d.Routes.Select(r => r.Guid).ToList())).ToList();
+            await using (var db = _database.CreateContext())
+                Assert.IsType<NoContentResult>(await CreateControllers(db).Posts.UpdatePost(
+                    guid, new("Trip", "Text", "2026-12-01", "2026-12-05", new(), reversed, new(), new())));
+            days = await GetDays();
+            Assert.Equal(titles.Reverse(), days.Select(d => d.Title));
+            Assert.Equal(route, Assert.Single(days[4].Routes).Guid);
+            Assert.Equal("Images/a.jpg", Assert.Single(days[4].Pictures));
+
+            async Task<System.Collections.Generic.List<PostDayDto>> GetDays()
+            {
+                await using var db = _database.CreateContext();
+                var result = Assert.IsType<OkObjectResult>((await CreateControllers(db).Posts.GetPost(guid)).Result);
+                return Assert.IsType<PostDto>(result.Value).Days;
+            }
+        }
+
+        [Fact]
+        public async Task Replies_ShouldBelongToThePostButNotBeListedAsItsComments()
+        {
+            var comment = await AddComment(new(null, _postGuid, new string('x', 5000)));
+            var reply = await AddComment(new(comment, null, "Reply"));
+            await AddComment(new(reply, null, "Nested"));
+
+            await using var db = _database.CreateContext();
+            var (posts, _, repository) = CreateControllers(db);
+            Assert.Equal(1, Assert.IsType<System.Collections.Generic.List<PostSmallDto>>(
+                Assert.IsType<OkObjectResult>((await posts.GetPosts()).Result).Value).Single().CommentsCount);
+            var post = Assert.IsType<PostDto>(Assert.IsType<OkObjectResult>((await posts.GetPost(_postGuid)).Result).Value);
+            Assert.Equal((comment, 1), (Assert.Single(post.Comments).Guid, post.Comments[0].CommentsCount));
+            Assert.Equal(3, db.Comments.Count(c => c.Post.Guid == _postGuid));
+
+            Assert.IsType<NoContentResult>(await posts.DeletePost(_postGuid));
+            Assert.Empty(db.Comments);
+        }
+
         private async Task<Guid> AddComment(AddCommentCmd cmd)
         {
             await using var db = _database.CreateContext();
@@ -130,7 +189,7 @@ namespace Triptales.Application.Tests
             var users = new UserService(db);
             var notifications = new NotificationRepository(db);
             var comments = new CommentRepository(db, notifications);
-            var posts = new PostRepository(db, comments, new LocalFileService(), notifications);
+            var posts = new PostRepository(db, new LocalFileService(), notifications);
             var conversions = new ModelConversions(users, notifications);
             var identity = signedIn
                 ? new ClaimsIdentity(new[] { new Claim(ClaimTypes.NameIdentifier, _userGuid.ToString()) }, "Test")

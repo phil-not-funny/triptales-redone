@@ -37,8 +37,8 @@ namespace Triptales.Application.Model
 
         public User Recipient { get; set; }
         public DateTime CreatedAt { get; private set; }
-        public bool Read { get; private set; } = false;
-        public DateTime ReadAt { get; private set; }
+        public DateTime? ReadAt { get; private set; }
+        public bool Read => ReadAt is not null;
         public NotificationContext Context { get; set; }
         public NotificationType Type { get; set; }
 
@@ -49,11 +49,7 @@ namespace Triptales.Application.Model
             Context.Post?.Guid == other.Context.Post?.Guid &&
             Context.Comment?.Guid == other.Context.Comment?.Guid;
 
-        public void MarkAsRead()
-        {
-            Read = true;
-            ReadAt = DateTime.UtcNow;
-        }
+        public void MarkAsRead() => ReadAt = DateTime.UtcNow;
     }
 
     public class NotificationContext
@@ -69,8 +65,7 @@ namespace Triptales.Application.Model
 
         public static NotificationContext ForCauser(User causer) => new(causer, null, null);
         public static NotificationContext ForPost(Post post, User causer) => new(causer, post, null);
-        public static NotificationContext ForPostComment(Comment comment, User causer) => new(causer, comment.Post, comment);
-        public static NotificationContext ForCommentReply(Comment comment, User causer, Post? post) => new(causer, post, comment);
+        public static NotificationContext ForComment(Comment comment, User causer) => new(causer, comment.Post, comment);
 
         public User? Causer { get; set; }
         public Post? Post { get; set; }

@@ -21,8 +21,9 @@ import { Place } from "@/types/ModelTypes";
 import { MapGroup, toDayGroup } from "@/lib/trip";
 import { useTranslations } from "next-intl";
 
+export const MAX_TITLE_LENGTH = 255;
 // This is the limit for the Post.Day.description attribute in the database.
-const MAX_DESCRIPTION_LENGTH = 5000;
+export const MAX_DESCRIPTION_LENGTH = 5000;
 
 type DayFormValues = {
   title: string;
@@ -166,6 +167,7 @@ export function DayForm({
               control={form.control}
               name="title"
               label={t("title")}
+              maxLength={MAX_TITLE_LENGTH}
               required
             />
             <FormInput

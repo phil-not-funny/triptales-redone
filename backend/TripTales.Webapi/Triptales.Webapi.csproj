@@ -11,7 +11,9 @@
 	<ItemGroup>
 		<PackageReference Include="Bogus" Version="34.*" />
 		<PackageReference Include="Cronos" Version="0.13.0" />
+		<PackageReference Include="EFCore.NamingConventions" Version="8.*" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.*" />
+		<PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.*" />
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.*" />
 		<PackageReference Include="SkiaSharp" Version="4.158.*" />
 		<PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.158.*" />

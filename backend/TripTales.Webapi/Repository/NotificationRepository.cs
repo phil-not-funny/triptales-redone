@@ -38,7 +38,7 @@ namespace Triptales.Repository
         public int GetUnreadCountForUser(Guid guid) =>
             _db.Notifications
             .Include(n => n.Recipient)
-            .Where(n => n.Recipient.Guid == guid && !n.Read)
+            .Where(n => n.Recipient.Guid == guid && n.ReadAt == null)
             .Count();
         public Task<Notification?> GetFromGuid(Guid guid) =>
             IncludeAll(_db.Notifications)
@@ -103,7 +103,7 @@ namespace Triptales.Repository
 
         public async Task<bool> ReadAllForUser(Guid guid)
         {
-            var notifs = await _db.Notifications.Include(n => n.Recipient).Where(n => n.Recipient.Guid == guid && !n.Read).ToListAsync();
+            var notifs = await _db.Notifications.Include(n => n.Recipient).Where(n => n.Recipient.Guid == guid && n.ReadAt == null).ToListAsync();
             foreach (var notif in notifs)
             {
                 notif.MarkAsRead();

@@ -51,7 +51,7 @@ namespace Triptales.Webapi.Services
                 var db = scope.ServiceProvider.GetRequiredService<TripTalesContext>();
                 var cutoff = DateTime.UtcNow.AddDays(-_readNotificationRetentionDays);
                 var notifications = await db.Notifications
-                    .Where(n => n.Read && n.ReadAt <= cutoff)
+                    .Where(n => n.ReadAt <= cutoff)
                     .ToListAsync(stoppingToken);
                 if(notifications.Count > 0)
                 {

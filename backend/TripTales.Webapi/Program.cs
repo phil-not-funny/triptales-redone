@@ -50,9 +50,18 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 builder.Services.AddControllers();
-builder.Services.AddDbContext<TripTalesContext>(opt => opt.UseSqlite("DataSource=Triptales.db",
+var postgres = builder.Configuration.GetConnectionString("Postgres");
+var sqlite = builder.Configuration.GetConnectionString("Sqlite");
+if (string.IsNullOrEmpty(postgres) && string.IsNullOrEmpty(sqlite))
+    throw new InvalidOperationException("Neither ConnectionStrings:Postgres nor ConnectionStrings:Sqlite is configured.");
+builder.Services.AddDbContext<TripTalesContext>(opt =>
+{
     // Split queries avoid the cartesian explosion of several collection Includes (posts, comments, likes).
-    sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
+    if (!string.IsNullOrEmpty(postgres))
+        opt.UseNpgsql(postgres, o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
+    else
+        opt.UseSqlite(sqlite, o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
+});
 builder.Services.Configure<CleanupService.CleanupOptions>(builder.Configuration.GetSection("Cleanup"));
 builder.Services.AddHostedService<CleanupService>();
 builder.Services.AddTransient<UserService>();
@@ -96,15 +105,16 @@ builder
 
 var app = builder.Build();
 
+var resetDatabase = app.Configuration.GetValue<bool>("Database:ResetOnStart");
 using (var scope = app.Services.CreateScope())
 {
     using (var db = scope.ServiceProvider.GetRequiredService<TripTalesContext>())
     {
-        if (app.Environment.IsDevelopment())
+        if (resetDatabase)
             db.Database.EnsureDeleted();
         db.Database.EnsureCreated();
         // Demo data with well-known passwords; seeding a database that already has it would fail.
-        if (app.Environment.IsDevelopment())
+        if (resetDatabase)
             db.SeedDatabase();
     }
 }
@@ -117,12 +127,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
     app.UseCors("AllowDevServer");
 
-    // The database is recreated on every start in development, so previously uploaded files would be orphaned.
     var imagesPath = Path.Combine(builder.Environment.ContentRootPath, "Images");
     Directory.CreateDirectory(imagesPath);
     var routesPath = Directory.CreateDirectory(Path.Combine(builder.Environment.ContentRootPath, "Routes")).FullName;
-    foreach (var file in Directory.EnumerateFiles(imagesPath).Concat(Directory.EnumerateFiles(routesPath)))
-        File.Delete(file);
+    // The database is recreated on every start in development, so previously uploaded files would be orphaned.
+    if (resetDatabase)
+        foreach (var file in Directory.EnumerateFiles(imagesPath).Concat(Directory.EnumerateFiles(routesPath)))
+            File.Delete(file);
 
     app.UseStaticFiles(new StaticFileOptions
     {

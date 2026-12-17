@@ -46,10 +46,11 @@ namespace Triptales.Application.Tests
         public void AssignRoutes_WhenDaysChange_ShouldMoveKeptAndReturnUnlisted()
         {
             var start = DateOnly.FromDateTime(DateTime.UtcNow);
-            var sut = new Post("Trip", "Trip", new User("author", "author@example.com", "P@ssword1", "Author"), start, start);
+            var sut = new Post("Trip", "Trip", new User("author", "author@example.com", "P@ssword1", "Author"), start, start,
+                new() { new Post.Day("First", "First", start), new Post.Day("Second", "Second", start) });
             PostRoute Add(int? day)
             {
-                var route = new PostRoute("r", "r.gpx", new()) { Guid = Guid.NewGuid(), DayIndex = day };
+                var route = new PostRoute("r", "r.gpx", new()) { Guid = Guid.NewGuid(), Day = day is null ? null : sut.Days[day.Value] };
                 sut.Routes.Add(route);
                 return route;
             }
@@ -57,7 +58,7 @@ namespace Triptales.Application.Tests
 
             var unlisted = sut.AssignRoutes(new() { ofPost.Guid }, new() { new() { ofDay.Guid }, new() { moved.Guid } });
 
-            Assert.Equal(new int?[] { null, 0, 1 }, new[] { ofPost, ofDay, moved }.Select(r => r.DayIndex));
+            Assert.Equal(new int?[] { null, 0, 1 }, new[] { ofPost, ofDay, moved }.Select(r => r.Day?.Position));
             Assert.Equal(removed, Assert.Single(unlisted));
         }
 

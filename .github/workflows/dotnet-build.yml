@@ -27,6 +27,13 @@ jobs:
     - name: Build
       run: dotnet build --no-restore
       working-directory: ./backend
-    - name: Test
+    - name: Test (SQLite)
       run: dotnet test --no-build --verbosity normal
       working-directory: ./backend
+    - name: Test (Postgres)
+      run: |
+        docker compose up -d --wait db
+        dotnet test --no-build --verbosity normal
+      working-directory: ./backend
+      env:
+        TEST_POSTGRES: Host=127.0.0.1;Username=triptales;Password=triptales

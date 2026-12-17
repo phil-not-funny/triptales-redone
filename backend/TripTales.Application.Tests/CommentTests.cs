@@ -12,9 +12,9 @@ namespace Triptales.Application.Tests
             var author = new User("commenter", "commenter@example.com", "P@ssword3", "Commenter");
             var postAuthor = new User("poster", "poster@example.com", "P@ssword4", "Poster");
             var post = new Post("Trip Title", "Test description", postAuthor, DateOnly.FromDateTime(DateTime.UtcNow), DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1));
-            var parentComment = new Comment(author, "Parent comment", null, post);
+            var parentComment = new Comment(author, "Parent comment", post);
 
-            var sut = new Comment(author, "Child comment", parentComment, post);
+            var sut = new Comment(author, "Child comment", post, parentComment);
             parentComment.Comments.Add(sut);
 
             Assert.Equal(post, sut.Post);

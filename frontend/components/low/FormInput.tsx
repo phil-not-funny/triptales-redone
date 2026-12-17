@@ -26,6 +26,7 @@ type FormInputProps<T extends FieldValues> = {
   textType?: HTMLInputTypeAttribute | undefined;
   required?: boolean;
   className?: string;
+  maxLength?: number;
   /** Earliest selectable day, for `type="date"`. */
   minDate?: Date;
   /** Latest selectable day, for `type="date"`. */
@@ -41,6 +42,7 @@ export function FormInput<T extends FieldValues>({
   required = false,
   textType,
   className,
+  maxLength,
   minDate,
   maxDate,
 }: FormInputProps<T>) {
@@ -92,12 +94,14 @@ export function FormInput<T extends FieldValues>({
               <Input
                 type={textType}
                 {...field}
+                maxLength={maxLength}
                 placeholder={placeholder}
                 className={className}
               />
             ) : type === "textarea" ? (
               <Textarea
                 {...field}
+                maxLength={maxLength}
                 placeholder={placeholder}
                 className={className}
               />
