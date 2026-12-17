@@ -1,7 +1,7 @@
 describe("Sign up", () => {
   beforeEach(() => cy.visitHydrated("/landing/signup"));
 
-  it("registers a new account that can log in afterwards", () => {
+  it("registers a new account that is logged in and can log in again", () => {
     const username = `cy_${Date.now()}`;
     const password = "Cypress!123";
 
@@ -13,9 +13,12 @@ describe("Sign up", () => {
     cy.contains("button", "Create new Account").click();
 
     cy.contains("Account created successfully!").should("be.visible");
-    cy.location("pathname").should("eq", "/landing/login");
-    cy.get("input[name=confirmPassword]").should("not.exist");
+    cy.location("pathname").should("eq", "/");
+    cy.contains(`@${username}`).should("be.visible");
 
+    cy.contains("a", "Logout").click();
+    cy.location("pathname").should("eq", "/landing");
+    cy.visitHydrated("/landing/login");
     cy.get("input[name=username]").type(username);
     cy.get("input[name=password]").type(password);
     cy.contains("button", "Submit").click();
