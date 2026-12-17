@@ -10,6 +10,7 @@ import {
 import { DatePicker } from "../ui/datepicker";
 import { DateRangePicker } from "../ui/daterangepicker";
 import { Input } from "../ui/input";
+import { SAFE_MARKDOWN } from "./MarkdownImplementation";
 import { PasswordInput } from "./PasswordInput";
 import { HTMLInputTypeAttribute } from "react";
 import { Textarea } from "../ui/textarea";
@@ -78,6 +79,7 @@ export function FormInput<T extends FieldValues>({
                   className,
                 )}
                 overflow={false}
+                previewOptions={SAFE_MARKDOWN}
                 {...field}
               />
             ) : type === "text" && textType === "password" ? (
