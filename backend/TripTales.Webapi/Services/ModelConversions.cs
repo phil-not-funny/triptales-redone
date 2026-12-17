@@ -42,7 +42,7 @@ namespace Triptales.Webapi.Services
             user.Following.Count > 0 ? user.Following.Select(ToUserPublicSmallDto).ToList() : []);
 
         public UserPrivateDto ToUserPrivateDto(User user) =>
-            new(user.Guid, user.Username, user.DisplayName, user.Email, user.ProfilePicture, user.Role.ToString(), _notifRepository.GetUnreadCountForUser(user.Guid));
+            new(user.Guid, user.Username, user.DisplayName, user.Email, user.ProfilePicture, user.Role.ToString(), _notifRepository.GetUnreadCountForUser(user.Guid), _userService.GetFriendGuids(user.Guid));
 
         public PostSmallDto ToPostSmallDto(Post a, bool userLiked = false) => new(
                 a.Guid,

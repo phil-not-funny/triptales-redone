@@ -15,7 +15,7 @@ const UserProfileControls: React.FC<UserProfileProps> = ({ user }) => {
   const { following, setFollowing } = useUserFollow();
   const [verified, setVerified] = useState<boolean>(!!user.verified);
 
-  const { user: client, loggedIn: loggedIn, isAdmin } = useUser();
+  const { user: client, loggedIn: loggedIn, isAdmin, refreshUser } = useUser();
   const canInteract = loggedIn && client?.username !== user.username;
   const router = useRouter();
   const t = useTranslations("UserProfile");
@@ -26,6 +26,7 @@ const UserProfileControls: React.FC<UserProfileProps> = ({ user }) => {
     if (success) {
       const newStatus = !following;
       setFollowing(newStatus);
+      void refreshUser(); // updates the friend badge
       const statusText = newStatus ? t("now") : t("noLonger");
       toast.success(t("followSuccess", { displayName: user.displayName, status: statusText }));
     } else {

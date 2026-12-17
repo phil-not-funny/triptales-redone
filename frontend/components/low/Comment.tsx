@@ -9,6 +9,7 @@ import PostService from "@/lib/services/postService";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import CommentReplyForm from "../forms/CommentReplyForm";
+import UserBadges from "./UserBadges";
 import useUser from "@/hooks/useUser";
 import { useLocale, useTranslations } from "next-intl";
 
@@ -145,6 +146,7 @@ const Comment: React.FC<CommentProps> = ({
               >
                 {comment.author.username}
               </Link>
+              <UserBadges guid={comment.author.guid} />
             </div>
             <span className="text-muted-foreground text-xs">
               {formatDateString(comment.createdAt, locale)}

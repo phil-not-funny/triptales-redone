@@ -38,6 +38,14 @@ namespace Triptales.Webapi.Services
         public List<User> GetFollowers(Guid guid)
             => _db.Users.Include(u => u.Following).Where(u => u.Following.Any(f => f.Guid == guid)).ToList();
 
+        /// <summary>Friends are users who follow each other.</summary>
+        public List<Guid> GetFriendGuids(Guid guid)
+            => _db.Users.Where(u => u.Guid == guid)
+                .SelectMany(u => u.Following)
+                .Where(f => f.Following.Any(u => u.Guid == guid))
+                .Select(f => f.Guid)
+                .ToList();
+
         public async Task<User?> GetUserByUsername(string username, bool includePostDetails = false)
         {
             var query = UsersWithRelationships();

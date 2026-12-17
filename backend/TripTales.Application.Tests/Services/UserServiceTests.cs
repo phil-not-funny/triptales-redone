@@ -70,6 +70,24 @@ namespace Triptales.Application.Tests.Services
         }
 
         [Fact]
+        public void GetFriendGuids_ReturnsOnlyUsersWhoFollowEachOther()
+        {
+            var user = new User("user", "user@example.com", "P@ssword1", "User");
+            var friend = new User("friend", "friend@example.com", "P@ssword2", "Friend");
+            var follower = new User("follower", "follower@example.com", "P@ssword3", "Follower");
+            var followed = new User("followed", "followed@example.com", "P@ssword4", "Followed");
+            _db.Users.AddRange(user, friend, follower, followed);
+            user.Following.AddRange([friend, followed]);
+            friend.Following.Add(user);
+            follower.Following.Add(user);
+            _db.SaveChanges();
+
+            Assert.Equal([friend.Guid], _sut.GetFriendGuids(user.Guid));
+            Assert.Empty(_sut.GetFriendGuids(follower.Guid));
+            Assert.Empty(_sut.GetFriendGuids(followed.Guid));
+        }
+
+        [Fact]
         public async Task GetUserByUsername_WhenUserExists_ReturnsUserWithRelationships()
         {
             var user = new User("testuser", "user@example.com", "P@ssword1", "Test User");
