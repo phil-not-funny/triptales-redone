@@ -9,6 +9,7 @@ import {
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 import { ThemeProvider } from "next-themes";
 
 const nunitoSans = Nunito_Sans({
@@ -46,13 +47,13 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={await getLocale()} suppressHydrationWarning>
       <body
         className={`${nunitoSans.variable} ${oswald.variable} ${libreFranklin.variable} ${inter.variable} ${ibmPlexSerif.variable} font-body relative min-h-screen text-foreground antialiased`}
       >

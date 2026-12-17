@@ -12,6 +12,8 @@ describe("Language switcher", () => {
       "Nach Benutzern oder Beiträgen suchen …",
     );
 
+    cy.get("html").should("have.attr", "lang", "de");
+
     cy.reload();
     cy.contains("button", "Sprache:").should("be.visible");
   });
