@@ -57,7 +57,7 @@ namespace Triptales.Webapi.Services
                 a.Comments.Count,
                 a.Pictures.FirstOrDefault());
 
-        public PostDto ToPostDto(Post a, bool userLiked = false, bool userCommented = false) => new(
+        public PostDto ToPostDto(Post a, Guid? authenticatedGuid = null, bool userCommented = false) => new(
                 a.Guid,
                 a.Title,
                 a.Description,
@@ -67,23 +67,23 @@ namespace Triptales.Webapi.Services
                 a.CreatedAt.ToString(),
                 a.Likes.Count,
                 a.Days.Select((d, i) => ToPostDayDto(d, ToPostRouteDtos(a, i))).ToList(),
-                userLiked,
+                a.IsLikedBy(authenticatedGuid),
                 a.Comments.Count,
-                a.Comments.Count > 0 ? a.Comments.Select(c => ToPostCommentDto(c, subComments: false)).ToList() : [],
+                a.Comments.Count > 0 ? a.Comments.Select(c => ToPostCommentDto(c, authenticatedGuid, subComments: false)).ToList() : [],
                 userCommented,
                 a.Pictures.ToList(),
                 a.Places,
                 ToPostRouteDtos(a, null));
 
-        public PostCommentDto ToPostCommentDto(Comment c, bool userLiked = false, bool subComments = true) => new(
+        public PostCommentDto ToPostCommentDto(Comment c, Guid? authenticatedGuid = null, bool subComments = true) => new(
                 c.Guid,
                 ToUserPublicSmallDto(c.Author),
                 c.Content,
                 c.CreatedAt.ToString(),
-                c.Comments.Count > 0 && subComments ? c.Comments.Select(s => ToPostCommentDto(s, subComments: false)).ToList() : [],
+                c.Comments.Count > 0 && subComments ? c.Comments.Select(s => ToPostCommentDto(s, authenticatedGuid, subComments: false)).ToList() : [],
                 c.Comments.Count,
                 c.Likes.Count,
-                userLiked,
+                c.IsLikedBy(authenticatedGuid),
                 c.IsDeleted);
 
         private static List<PostRouteDto> ToPostRouteDtos(Post a, int? dayIndex) =>

@@ -76,6 +76,8 @@ namespace Triptales.Repository
                 .ThenInclude(c => c.Comments)
             .Include(c => c.Comments)
                 .ThenInclude(c => c.Author)
+            .Include(c => c.Comments)
+                .ThenInclude(c => c.Likes)
             .Include(c => c.Author)
             .Include(c => c.Post)
             .Include(c => c.Likes)

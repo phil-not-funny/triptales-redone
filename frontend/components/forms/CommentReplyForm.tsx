@@ -4,6 +4,7 @@ import { Loader2, MessageCirclePlus } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import useUser from "@/hooks/useUser";
+import { MAX_COMMENT_LENGTH } from "@/lib/services/postService";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
@@ -51,6 +52,7 @@ const CommentReplyForm: React.FC<CommentReplyFormProps> = ({
           <Textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
+            maxLength={MAX_COMMENT_LENGTH}
             placeholder={tCommon("writeReply")}
             className="w-full resize-none"
             rows={3}

@@ -51,6 +51,10 @@ namespace Triptales.Controllers
         private static bool AreDaysValid(List<Post.Day> days) =>
             days.All(d => Validator.TryValidateObject(d, new ValidationContext(d), null, validateAllProperties: true));
 
+        private static bool AreDatesValid(string startDate, string endDate, IEnumerable<string> days) =>
+            DateOnly.TryParse(startDate, out var start) && DateOnly.TryParse(endDate, out var end) && start <= end
+            && days.All(d => DateOnly.TryParse(d, out _));
+
         [HttpGet]
         public async Task<ActionResult<List<PostSmallDto>>> GetPosts()
         {
@@ -69,7 +73,7 @@ namespace Triptales.Controllers
             {
                 return BadRequest("Post not found");
             }
-            return Ok(_modelConversions.ToPostDto(post, post.IsLikedBy(authenticated?.Guid)));
+            return Ok(_modelConversions.ToPostDto(post, authenticated?.Guid));
         }
 
         [HttpPost]
@@ -78,6 +82,9 @@ namespace Triptales.Controllers
         {
             var user = await GetAuthenticatedOrDefault();
             if (user is null) return Unauthorized("User not authenticated");
+            if (!AreDatesValid(cmd.StartDate, cmd.EndDate, cmd.Days.Select(d => d.Date)))
+                return BadRequest("Insert failed! Check if the parameters are correct");
+
             var days = cmd.Days.Select(d => new Post.Day(d.Title, d.Description, DateOnly.Parse(d.Date)) { Places = d.Places ?? [] }).ToList();
             if (!AreDaysValid(days)) return BadRequest("Insert failed! Check if the parameters are correct");
 
@@ -110,23 +117,16 @@ namespace Triptales.Controllers
             var (post, error) = await GetEditablePost(guid);
             if (error is not null) return error;
 
-            if (!DateOnly.TryParse(cmd.StartDate, out var startDate) || !DateOnly.TryParse(cmd.EndDate, out var endDate))
+            if (!AreDatesValid(cmd.StartDate, cmd.EndDate, cmd.Days.Select(d => d.Date)))
                 return BadRequest("Update failed! Check if the parameters are correct");
 
-            var days = new List<Post.Day>();
-            foreach (var day in cmd.Days)
-            {
-                if (!DateOnly.TryParse(day.Date, out var date))
-                    return BadRequest("Update failed! Check if the parameters are correct");
-                days.Add(new Post.Day(day.Title, day.Description, date) { Pictures = day.Pictures, Places = day.Places });
-            }
-
+            var days = cmd.Days.Select(d => new Post.Day(d.Title, d.Description, DateOnly.Parse(d.Date)) { Pictures = d.Pictures, Places = d.Places }).ToList();
             if (!AreDaysValid(days)) return BadRequest("Update failed! Check if the parameters are correct");
 
             _repository.RemoveDays(post!);
             var removedRoutes = post!.AssignRoutes(cmd.Routes, cmd.Days.Select(d => d.Routes).ToList());
             _repository.RemoveRoutes(removedRoutes);
-            var unused = post.Update(cmd.Title, cmd.Description, startDate, endDate, cmd.Pictures, days, cmd.Places);
+            var unused = post.Update(cmd.Title, cmd.Description, DateOnly.Parse(cmd.StartDate), DateOnly.Parse(cmd.EndDate), cmd.Pictures, days, cmd.Places);
             await _repository.SaveChanges();
             await _repository.DeletePictureFiles(unused);
             await _repository.DeleteRouteFiles(removedRoutes);

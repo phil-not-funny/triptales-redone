@@ -68,7 +68,9 @@ const Comment: React.FC<CommentProps> = ({
       parent: comment.guid,
     });
     if (response) {
-      setSubComments((prev) => [response, ...prev]);
+      // Reload instead of adding only the new one, older replies may not be loaded yet.
+      const updated = await PostService.getComment(comment.guid);
+      setSubComments((prev) => updated?.comments ?? [...prev, response]);
       setIsReplying(false);
       setIsExpanded(true);
       toast.success(t("postSuccess"));

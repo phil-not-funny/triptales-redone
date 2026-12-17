@@ -42,6 +42,9 @@ namespace Triptales.Controllers
 
             var post = cmd.Post.HasValue ? await _postRepository.GetFromGuid(cmd.Post.Value) : null;
             var parent = cmd.Parent.HasValue ? await _repository.GetFromGuid(cmd.Parent.Value) : null;
+            if ((cmd.Post.HasValue && post is null) || (cmd.Parent.HasValue && parent is null))
+                return NotFound("Post or Parent does not exist");
+
             var comment = new Comment(authorized, cmd.Content, parent, post);
             await _repository.Insert(comment);
             return Ok(_modelConversions.ToPostCommentDto(comment));
@@ -92,7 +95,9 @@ namespace Triptales.Controllers
             var comment = await _repository.GetFromGuid(guid);
             if (comment is null)
                 return NotFound("Comment does not exist");
-            return Ok(_modelConversions.ToPostCommentDto(comment));
+
+            var authenticated = await GetAuthenticatedOrDefault();
+            return Ok(_modelConversions.ToPostCommentDto(comment, authenticated?.Guid));
         }
     }
 }

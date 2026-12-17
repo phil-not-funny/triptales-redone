@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Bogus;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -14,7 +15,12 @@ namespace Triptales.Webapi.Infrastructure
     public class TripTalesContext : DbContext
     {
         public TripTalesContext(DbContextOptions<TripTalesContext> options)
-            : base(options) { }
+            : base(options)
+        {
+            // SQLite's own lower() only knows ASCII, so ToLower() in queries would miss "Österreich".
+            if (Database.GetDbConnection() is SqliteConnection connection)
+                connection.CreateFunction("lower", (string? text) => text?.ToLowerInvariant(), isDeterministic: true);
+        }
 
         public DbSet<User> Users => Set<User>();
         public DbSet<Post> Posts => Set<Post>();
