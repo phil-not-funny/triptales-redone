@@ -16,7 +16,7 @@ namespace Triptales.Application.Model
 #pragma warning restore CS8618
 
         public string Name { get; set; }
-        public int? DayIndex { get; set; }
+        public Post.Day? Day { get; set; }
         public string File { get; set; }
         public List<List<double[]>> Segments { get; set; }
     }

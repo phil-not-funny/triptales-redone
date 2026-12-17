@@ -53,7 +53,10 @@ namespace Triptales.Repository
 
         public Task<bool> UsernameExists(string username) => _db.Users.AnyAsync(u => u.Username == username);
 
-        public Task<bool> EmailExists(string email) => _db.Users.AnyAsync(u => u.Email == email);
+        public Task<bool> EmailExists(string email)
+        {
+            var lowered = email.ToLowerInvariant();            return _db.Users.AnyAsync(u => u.Email == lowered);
+        }
 
         /// <summary>
         /// Makes <paramref name="follower"/> follow <paramref name="target"/>, or unfollow if already following.

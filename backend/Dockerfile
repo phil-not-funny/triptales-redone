@@ -24,6 +24,9 @@ EXPOSE 443
 
 RUN mkdir -p /https
 
+RUN apk add --no-cache icu-libs icu-data-full
+ENV DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=false
+
 COPY --from=build /app/publish .
 COPY --from=build /https/aspnetapp.pfx /https/aspnetapp.pfx
 

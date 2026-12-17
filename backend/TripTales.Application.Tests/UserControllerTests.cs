@@ -56,6 +56,15 @@ namespace Triptales.Application.Tests
             Assert.Equal("anna.new", Assert.IsType<Triptales.Application.Dtos.UserPrivateDto>(me.Value).Username);
         }
 
+        [Fact]
+        public async Task Register_WithTakenEmailInOtherCase_ShouldBeRejected()
+        {
+            await using var db = _database.CreateContext();
+            var result = await CreateController(db).Register(new("newuser", "P@ssword1", "ANNA@example.com", "New"));
+
+            Assert.Equal("Email already exists", Assert.IsType<BadRequestObjectResult>(result).Value);
+        }
+
         /// <summary>Controller for a request with a token that was issued under the username "anna".</summary>
         private UserController CreateController(TripTalesContext db)
         {

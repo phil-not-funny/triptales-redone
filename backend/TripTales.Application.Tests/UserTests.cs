@@ -7,13 +7,13 @@ namespace Triptales.Application.Tests
     public sealed class UserTests
     {
         [Fact]
-        public void Constructor_WhenCalled_ShouldInitializeSecurityFields()
+        public void Constructor_WhenCalled_ShouldHashPasswordAndLowerEmail()
         {
-            var sut = new User("tester", "tester@example.com", "S3cureP@ss!", "Tester");
+            var sut = new User("tester", "Tester@Example.com", "S3cureP@ss!", "Tester");
 
-            Assert.False(string.IsNullOrWhiteSpace(sut.Salt));
             Assert.False(string.IsNullOrWhiteSpace(sut.PasswordHash));
-            Assert.NotEqual(sut.Salt, sut.PasswordHash);
+            Assert.DoesNotContain("S3cureP@ss!", sut.PasswordHash);
+            Assert.Equal("tester@example.com", sut.Email);
         }
 
         [Theory]
@@ -29,17 +29,14 @@ namespace Triptales.Application.Tests
         }
 
         [Fact]
-        public void SetPassword_WhenCalledWithSamePassword_ShouldReplaceSaltAndHashAndKeepVerificationValid()
+        public void SetPassword_WhenCalledWithSamePassword_ShouldReplaceHashAndKeepVerificationValid()
         {
             var sut = new User("tester", "tester@example.com", "S3cureP@ss!", "Tester");
-            var originalSalt = sut.Salt;
             var originalHash = sut.PasswordHash;
 
             sut.SetPassword("S3cureP@ss!");
 
-            Assert.False(string.IsNullOrWhiteSpace(sut.Salt));
             Assert.False(string.IsNullOrWhiteSpace(sut.PasswordHash));
-            Assert.NotEqual(originalSalt, sut.Salt);
             Assert.NotEqual(originalHash, sut.PasswordHash);
             Assert.True(sut.CheckPassword("S3cureP@ss!"));
         }

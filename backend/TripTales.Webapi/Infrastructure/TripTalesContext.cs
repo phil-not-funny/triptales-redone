@@ -27,6 +27,9 @@ namespace Triptales.Webapi.Infrastructure
         public DbSet<Comment> Comments => Set<Comment>();
         public DbSet<Notification> Notifications => Set<Notification>();
 
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+            configurationBuilder.Properties<Enum>().HaveConversion<string>();
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<Post>().HasMany(p => p.Likes)
@@ -39,46 +42,35 @@ namespace Triptales.Webapi.Infrastructure
                 .WithMany()
                 .UsingEntity(j => j.ToTable("UserFollows"));
             modelBuilder.Entity<Post>().HasOne(p => p.Author)
-                .WithMany(u => u.Posts);
+                .WithMany(u => u.Posts)
+                .OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<Comment>().HasOne(c => c.Author)
-                .WithMany(u => u.Comments);
-            modelBuilder.Entity<Post>().OwnsMany(p => p.Days, p =>
-            {
-                p.HasKey("Id");
-                StoreAsJson(p.Property(d => d.Places));
-            });
-            StoreAsJson(modelBuilder.Entity<Post>().Property(p => p.Places));
-            StoreAsJson(modelBuilder.Entity<PostRoute>().Property(r => r.Segments));
+                .WithMany(u => u.Comments)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Post>().HasMany(p => p.Days).WithOne().IsRequired();
             modelBuilder.Entity<Post>().HasMany(p => p.Routes).WithOne().IsRequired();
+            modelBuilder.Entity<Day>().ToTable("Days");
+            modelBuilder.Entity<PostRoute>().ToTable("PostRoutes")
+                .HasOne(r => r.Day).WithMany().OnDelete(DeleteBehavior.SetNull);
+            StoreAsJson(modelBuilder.Entity<Post>().Property(p => p.Places));
+            StoreAsJson(modelBuilder.Entity<Day>().Property(d => d.Places));
+            StoreAsJson(modelBuilder.Entity<PostRoute>().Property(r => r.Segments));
 
-            modelBuilder.Entity<Comment>(comment =>
-            {
-                // Comment to Post (only top-level comments are in Post.Comments)
-                comment.HasOne(c => c.Post)
-                       .WithMany(p => p.Comments)
-                       .OnDelete(DeleteBehavior.Cascade);
-
-                // Self-referential Comment hierarchy
-                comment.HasOne(c => c.Parent)
-                       .WithMany(c => c.Comments);
-            });
+            // Self-referential Comment hierarchy
+            modelBuilder.Entity<Comment>().HasOne(c => c.Parent)
+                .WithMany(c => c.Comments)
+                .OnDelete(DeleteBehavior.Cascade);
 
             // NotificationContext shouldnt be its own table
             modelBuilder.Entity<Notification>(notification => notification.OwnsOne(n => n.Context, context =>
             {
-                context.HasOne(c => c.Causer).WithMany().HasForeignKey("CauserId");
-                context.HasOne(c => c.Post).WithMany().HasForeignKey("PostId");
-                context.HasOne(c => c.Comment).WithMany().HasForeignKey("CommentId");
+                context.HasOne(c => c.Causer).WithMany().HasForeignKey("CauserId").OnDelete(DeleteBehavior.Cascade);
+                context.HasOne(c => c.Post).WithMany().HasForeignKey("PostId").OnDelete(DeleteBehavior.Cascade);
+                context.HasOne(c => c.Comment).WithMany().HasForeignKey("CommentId").OnDelete(DeleteBehavior.Cascade);
             }));
 
             foreach (var entityType in modelBuilder.Model.GetEntityTypes())
             {
-                // Restrict non-owned relationships; owned entities follow their owner's lifecycle.
-                foreach (var key in entityType.GetForeignKeys())
-                    key.DeleteBehavior = key.IsOwnership
-                        ? DeleteBehavior.Cascade
-                        : DeleteBehavior.Restrict;
-
                 foreach (var prop in entityType.GetDeclaredProperties())
                 {
                     // Define Guid as alternate key. The database can create a guid fou you.
@@ -103,11 +95,15 @@ namespace Triptales.Webapi.Infrastructure
             }
         }
 
-        private static void StoreAsJson<T>(PropertyBuilder<List<T>> property) =>
+        private void StoreAsJson<T>(PropertyBuilder<List<T>> property)
+        {
             property.HasConversion(
                 list => JsonSerializer.Serialize(list, JsonSerializerOptions.Default),
                 json => JsonSerializer.Deserialize<List<T>>(json, JsonSerializerOptions.Default)!,
                 new ValueComparer<List<T>>((a, b) => ReferenceEquals(a, b), list => list.GetHashCode()));
+            if (Database.IsNpgsql())
+                property.HasColumnType("jsonb");
+        }
 
         public void SeedDatabase()
         {
@@ -188,7 +184,7 @@ namespace Triptales.Webapi.Infrastructure
                                     content: f.Lorem.Sentence(5, 10),
                                     author: f.PickRandom(users),
                                     parent: parent,
-                                    post: parent is null ? post : null
+                                    post: post
                                 );
 
                                 var likeCount = f.Random.Int(0, users.Count);
@@ -223,6 +219,10 @@ namespace Triptales.Webapi.Infrastructure
 
             // Fixed post of the admin, so editing/deleting can be tried right after logging in as admin. Easier for testing
             var adminStart = DateOnly.FromDateTime(DateTime.Now).AddDays(-10);
+            var returnDay = new Day("Return", "Short hike on the Kapuzinerberg, then back home.", adminStart.AddDays(2))
+            {
+                Places = new() { new("Franziskischlössl", 47.80515, 13.05896) }
+            };
             var salzburg = new Post(
                 title: "Test trip to Salzburg",
                 description: "A **test post** of the admin account. Feel free to edit or delete it.",
@@ -239,10 +239,7 @@ namespace Triptales.Webapi.Infrastructure
                     {
                         Places = new() { new("Festung Hohensalzburg", 47.79521, 13.0481), new("Schloss Mirabell", 47.80584, 13.04186), new("Stift Nonnberg", 47.79596, 13.05146) }
                     },
-                    new("Return", "Short hike on the Kapuzinerberg, then back home.", adminStart.AddDays(2))
-                    {
-                        Places = new() { new("Franziskischlössl", 47.80515, 13.05896) }
-                    },
+                    returnDay,
                 });
             salzburg.Routes.Add(new PostRoute("Kapuzinerberg hike", "", new()
             {
@@ -258,7 +255,7 @@ namespace Triptales.Webapi.Infrastructure
                     new[] { 13.05844, 47.80506 }, new[] { 13.05890, 47.80513 },
                 }
             })
-            { DayIndex = 2 });
+            { Day = returnDay });
             Posts.Add(salzburg);
             SaveChanges();
         }

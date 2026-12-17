@@ -67,11 +67,11 @@ namespace Triptales.Application.Tests
             {
                 Guid = Guid.NewGuid()
             };
-            var reply = new Comment(author, "Reply", rootComment)
+            var reply = new Comment(author, "Reply", post, rootComment)
             {
                 Guid = Guid.NewGuid()
             };
-            var nestedReply = new Comment(author, "Nested reply", reply)
+            var nestedReply = new Comment(author, "Nested reply", post, reply)
             {
                 Guid = Guid.NewGuid()
             };
@@ -96,7 +96,7 @@ namespace Triptales.Application.Tests
             {
                 Guid = Guid.NewGuid()
             };
-            var replyToNested = new Comment(replier, "Another reply", nestedReply)
+            var replyToNested = new Comment(replier, "Another reply", post, nestedReply)
             {
                 Guid = Guid.NewGuid()
             };
@@ -147,7 +147,7 @@ namespace Triptales.Application.Tests
                 var (posts, comments) = CreateRepositories(db);
                 await posts.ToggleLike(post, fan);
                 await comments.Insert(comment);
-                await comments.Insert(new Comment(author, "Thanks", comment));
+                await comments.Insert(new Comment(author, "Thanks", post, comment));
                 await comments.Insert(new Comment(fan, "Second", post: post));
                 Assert.Equal(4, await db.Notifications.CountAsync());
             }
@@ -170,8 +170,7 @@ namespace Triptales.Application.Tests
         private static (PostRepository Posts, CommentRepository Comments) CreateRepositories(TripTalesContext db)
         {
             var notifications = new NotificationRepository(db);
-            var comments = new CommentRepository(db, notifications);
-            return (new PostRepository(db, comments, new LocalFileService(), notifications), comments);
+            return (new PostRepository(db, new LocalFileService(), notifications), new CommentRepository(db, notifications));
         }
     }
 }

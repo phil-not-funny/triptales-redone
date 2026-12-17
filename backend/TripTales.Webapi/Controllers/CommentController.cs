@@ -40,12 +40,12 @@ namespace Triptales.Controllers
             if (authorized is null)
                 return Unauthorized();
 
-            var post = cmd.Post.HasValue ? await _postRepository.GetFromGuid(cmd.Post.Value) : null;
             var parent = cmd.Parent.HasValue ? await _repository.GetFromGuid(cmd.Parent.Value) : null;
-            if ((cmd.Post.HasValue && post is null) || (cmd.Parent.HasValue && parent is null))
+            var post = cmd.Parent.HasValue ? parent?.Post : await _postRepository.GetFromGuid(cmd.Post!.Value);
+            if (post is null)
                 return NotFound("Post or Parent does not exist");
 
-            var comment = new Comment(authorized, cmd.Content, parent, post);
+            var comment = new Comment(authorized, cmd.Content, post, parent);
             await _repository.Insert(comment);
             return Ok(_modelConversions.ToPostCommentDto(comment));
         }

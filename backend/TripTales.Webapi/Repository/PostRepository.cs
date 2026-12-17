@@ -15,14 +15,12 @@ namespace Triptales.Repository
     public class PostRepository : ICrudRepository<Post>
     {
         private readonly TripTalesContext _db;
-        private readonly CommentRepository _comments;
         private readonly IFileService _fileService;
         private readonly NotificationRepository _notifRepository;
 
-        public PostRepository(TripTalesContext db, CommentRepository comments, IFileService fileService, NotificationRepository notificationRepository)
+        public PostRepository(TripTalesContext db, IFileService fileService, NotificationRepository notificationRepository)
         {
             _db = db;
-            _comments = comments;
             _fileService = fileService;
             _notifRepository = notificationRepository;
         }
@@ -30,23 +28,12 @@ namespace Triptales.Repository
         public async Task<bool> Delete(Guid guid)
         {
             var post = await _db.Posts
-                .Include(p => p.Likes)
-                .Include(p => p.Comments)
+                .Include(p => p.Days)
                 .Include(p => p.Routes)
                 .FirstOrDefaultAsync(p => p.Guid == guid);
             if (post is null) return false;
 
-            // Every foreign key is RESTRICT (see TripTalesContext.OnModelCreating) - that loop
-            // also rewrites the owned Day rows and the join tables - so nothing cascades and
-            // every dependent has to be removed explicitly before the post itself.
-            post.Likes.Clear();
-            _db.RemoveRange(post.Days.ToList());
             var routes = post.Routes.ToList();
-            RemoveRoutes(routes);
-            foreach (var comment in post.Comments.ToList())
-                await _comments.RemoveWithDescendants(comment);
-            _db.RemoveRange(await _db.Notifications.Where(n => n.Context.Post!.Guid == guid).ToListAsync());
-
             var pictures = post.AllPictures().ToList();
             _db.Posts.Remove(post);
             await _db.SaveChangesAsync();
@@ -56,7 +43,7 @@ namespace Triptales.Repository
         }
 
         public async Task<List<Post>> GetAll() =>
-            await _db.Posts.Include(p => p.Author).Include(p => p.Likes).Include(p => p.Comments).ToListAsync();
+            await _db.Posts.Include(p => p.Author).Include(p => p.Likes).Include(p => p.Comments.Where(c => c.ParentId == null)).ToListAsync();
 
         /// <summary>
         /// Finds posts whose title, description or author's username contains <paramref name="term"/> (case-insensitive), newest first.
@@ -65,11 +52,11 @@ namespace Triptales.Repository
         {
             var lowered = term.ToLower();
             return await _db.Posts
-                .Include(p => p.Author).Include(p => p.Likes).Include(p => p.Comments)
+                .Include(p => p.Author).Include(p => p.Likes).Include(p => p.Comments.Where(c => c.ParentId == null))
                 .Where(p => p.Title.ToLower().Contains(lowered)
                     || p.Description.ToLower().Contains(lowered)
                     || p.Author.Username.ToLower().Contains(lowered))
-                .OrderByDescending(p => p.Id) // CreatedAt only knows the day
+                .OrderByDescending(p => p.Id)
                 .Take(limit)
                 .ToListAsync();
         }
@@ -78,17 +65,22 @@ namespace Triptales.Repository
             await _db.Posts
             .Include(p => p.Author)
             .Include(p => p.Likes)
-            .Include(p => p.Comments)
+            .Include(p => p.Comments.Where(c => c.ParentId == null))
                 .ThenInclude(c => c.Author)
             .Include(p => p.Comments)
                 .ThenInclude(c => c.Likes)
             .Include(p => p.Comments)
                 .ThenInclude(c => c.Comments)
+            .Include(p => p.Days.OrderBy(d => d.Position))
             .Include(p => p.Routes)
             .FirstOrDefaultAsync(p => p.Guid == guid);
 
         public async Task<Post?> GetWithAuthor(Guid guid) =>
-            await _db.Posts.Include(p => p.Author).Include(p => p.Routes).FirstOrDefaultAsync(p => p.Guid == guid);
+            await _db.Posts
+            .Include(p => p.Author)
+            .Include(p => p.Days.OrderBy(d => d.Position))
+            .Include(p => p.Routes)
+            .FirstOrDefaultAsync(p => p.Guid == guid);
 
         /// <summary>
         /// Returns up to <paramref name="size"/> posts in random order.
@@ -146,8 +138,6 @@ namespace Triptales.Repository
             return true;
         }
 
-        public void RemoveDays(Post post) => _db.RemoveRange(post.Days.ToList());
-
         public async Task DeletePictureFiles(IEnumerable<string> paths)
         {
             foreach (var path in paths)
@@ -163,7 +153,8 @@ namespace Triptales.Repository
 
             var filename = $"{post.Guid}-{Guid.NewGuid():N}.gpx";
             await _fileService.UploadRoute(gpx, filename);
-            post.Routes.Add(new PostRoute(Path.GetFileNameWithoutExtension(gpx.FileName), filename, segments) { DayIndex = dayIndex });
+            var name = Path.GetFileNameWithoutExtension(gpx.FileName);
+            post.Routes.Add(new PostRoute(name[..Math.Min(name.Length, 255)], filename, segments) { Day = dayIndex is null ? null : post.Days[dayIndex.Value] });
             await _db.SaveChangesAsync();
             return true;
         }

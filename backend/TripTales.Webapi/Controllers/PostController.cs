@@ -123,10 +123,9 @@ namespace Triptales.Controllers
             var days = cmd.Days.Select(d => new Post.Day(d.Title, d.Description, DateOnly.Parse(d.Date)) { Pictures = d.Pictures, Places = d.Places }).ToList();
             if (!AreDaysValid(days)) return BadRequest("Update failed! Check if the parameters are correct");
 
-            _repository.RemoveDays(post!);
-            var removedRoutes = post!.AssignRoutes(cmd.Routes, cmd.Days.Select(d => d.Routes).ToList());
+            var unused = post!.Update(cmd.Title, cmd.Description, DateOnly.Parse(cmd.StartDate), DateOnly.Parse(cmd.EndDate), cmd.Pictures, days, cmd.Places);
+            var removedRoutes = post.AssignRoutes(cmd.Routes, cmd.Days.Select(d => d.Routes).ToList());
             _repository.RemoveRoutes(removedRoutes);
-            var unused = post.Update(cmd.Title, cmd.Description, DateOnly.Parse(cmd.StartDate), DateOnly.Parse(cmd.EndDate), cmd.Pictures, days, cmd.Places);
             await _repository.SaveChanges();
             await _repository.DeletePictureFiles(unused);
             await _repository.DeleteRouteFiles(removedRoutes);

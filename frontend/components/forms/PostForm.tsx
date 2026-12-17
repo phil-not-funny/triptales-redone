@@ -10,7 +10,11 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Loader2, MapPin, PenBox, Route } from "lucide-react";
 import PostService from "@/lib/services/postService";
-import { DayForm } from "./DayForm";
+import {
+  DayForm,
+  MAX_DESCRIPTION_LENGTH,
+  MAX_TITLE_LENGTH,
+} from "./DayForm";
 import {
   PictureForm,
   PictureTarget,
@@ -95,6 +99,7 @@ export function PostForm(props: PostFormProps) {
   const tMap = useTranslations("Map");
   const tCommon = useTranslations("Common");
   const tDay = useTranslations("Forms.NewPostForm.day");
+  const tDayForm = useTranslations("Forms.DayForm");
   const tPicture = useTranslations("Forms.PictureForm");
   const locale = useLocale();
 
@@ -103,7 +108,12 @@ export function PostForm(props: PostFormProps) {
     title: z.string().min(1, { message: t("validation.titleRequired") }),
     description: z
       .string()
-      .min(1, { message: t("validation.descriptionRequired") }),
+      .min(1, { message: t("validation.descriptionRequired") })
+      .max(MAX_DESCRIPTION_LENGTH, {
+        message: tDayForm("validation.descriptionTooLong", {
+          max: MAX_DESCRIPTION_LENGTH,
+        }),
+      }),
     dateRange: z.custom<{ from: Date; to: Date }>(
       (value) => {
         const range = value as Partial<{ from: Date; to: Date }> | undefined;
@@ -266,6 +276,7 @@ export function PostForm(props: PostFormProps) {
             control={form.control}
             name="title"
             label={t("title")}
+            maxLength={MAX_TITLE_LENGTH}
             required
           />
           <FormInput

@@ -1,6 +1,25 @@
-version: '3.8'
 services:
+  db:
+    image: postgres:18
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      - POSTGRES_USER=triptales
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-triptales}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U triptales -h 127.0.0.1
+      interval: 2s
+      retries: 30
+
   app:
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - images:/app/Images
+      - routes:/app/Routes
     build:
       context: .
       args:
@@ -10,6 +29,13 @@ services:
       - "443:443"
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - Database__ResetOnStart=false
+      - ConnectionStrings__Postgres=Host=db;Database=triptales;Username=triptales;Password=${DB_PASSWORD:-triptales}
       - ASPNETCORE_URLS=https://+:443;http://+:80
       - ASPNETCORE_Kestrel__Certificates__Default__Path=/https/aspnetapp.pfx
       - ASPNETCORE_Kestrel__Certificates__Default__Password=${CERT_PASSWORD}
+
+volumes:
+  db:
+  images:
+  routes:

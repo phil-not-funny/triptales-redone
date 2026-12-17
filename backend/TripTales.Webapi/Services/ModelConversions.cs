@@ -51,10 +51,10 @@ namespace Triptales.Webapi.Services
                 ToUserPublicSmallDto(a.Author),
                 a.StartDate.ToString(),
                 a.EndDate.ToString(),
-                a.CreatedAt.ToString(),
+                ToLocalDate(a.CreatedAt),
                 a.Likes.Count,
                 userLiked,
-                a.Comments.Count,
+                a.TopLevelComments().Count(),
                 a.Pictures.FirstOrDefault());
 
         public PostDto ToPostDto(Post a, Guid? authenticatedGuid = null, bool userCommented = false) => new(
@@ -64,12 +64,12 @@ namespace Triptales.Webapi.Services
                 ToUserPublicSmallDto(a.Author),
                 a.StartDate.ToString(),
                 a.EndDate.ToString(),
-                a.CreatedAt.ToString(),
+                ToLocalDate(a.CreatedAt),
                 a.Likes.Count,
-                a.Days.Select((d, i) => ToPostDayDto(d, ToPostRouteDtos(a, i))).ToList(),
+                a.Days.Select(d => ToPostDayDto(d, ToPostRouteDtos(a, d))).ToList(),
                 a.IsLikedBy(authenticatedGuid),
-                a.Comments.Count,
-                a.Comments.Count > 0 ? a.Comments.OrderByDescending(c => c.Id).Select(c => ToPostCommentDto(c, authenticatedGuid, subComments: false)).ToList() : [],
+                a.TopLevelComments().Count(),
+                a.TopLevelComments().OrderByDescending(c => c.Id).Select(c => ToPostCommentDto(c, authenticatedGuid, subComments: false)).ToList(),
                 userCommented,
                 a.Pictures.ToList(),
                 a.Places,
@@ -79,23 +79,24 @@ namespace Triptales.Webapi.Services
                 c.Guid,
                 ToUserPublicSmallDto(c.Author),
                 c.Content,
-                c.CreatedAt.ToString(),
-                c.Comments.Count > 0 && subComments ? c.Comments.Select(s => ToPostCommentDto(s, authenticatedGuid, subComments: false)).ToList() : [],
+                ToLocalDate(c.CreatedAt),
+                c.Comments.Count > 0 && subComments ? c.Comments.OrderBy(s => s.Id).Select(s => ToPostCommentDto(s, authenticatedGuid, subComments: false)).ToList() : [],
                 c.Comments.Count,
                 c.Likes.Count,
                 c.IsLikedBy(authenticatedGuid),
                 c.IsDeleted);
 
-        private static List<PostRouteDto> ToPostRouteDtos(Post a, int? dayIndex) =>
-            a.Routes.Where(r => r.DayIndex == dayIndex).Select(r => new PostRouteDto(r.Guid, r.Name, r.Segments)).ToList();
+        private static string ToLocalDate(DateTime utc) => DateOnly.FromDateTime(utc.ToLocalTime()).ToString();
+
+        private static List<PostRouteDto> ToPostRouteDtos(Post a, Post.Day? day) =>
+            a.Routes.Where(r => r.Day == day).OrderBy(r => r.Id).Select(r => new PostRouteDto(r.Guid, r.Name, r.Segments)).ToList();
 
         public PostDayDto ToPostDayDto(Post.Day d, List<PostRouteDto> routes) => new(d.Title, d.Description, d.Date.ToString(), d.Pictures.ToList(), d.Places, routes);
 
         public NotificationDto ToNotificationDto(Notification n) => new(
             n.Guid,
             n.Read,
-            n.CreatedAt,
-            n.Type.ToString(),
+            DateTime.SpecifyKind(n.CreatedAt, DateTimeKind.Utc),            n.Type.ToString(),
             ToNotificationContextDro(n.Context));
 
         public NotificationContextDto ToNotificationContextDro(NotificationContext c) => new(

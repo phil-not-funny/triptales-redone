@@ -77,6 +77,23 @@ The backend will be available by default at [http://localhost:5001](http://local
 
 To use swagger, go to [http://localhost:5001/swagger/index.html](http://localhost:5001/swagger/index.html).
 
+#### Database
+
+Development uses SQLite, nothing to set up. The database is deleted and reseeded on every start (`Database:ResetOnStart` in `appsettings.Development.json`).
+
+Deployments (`docker-compose.yml`) use Postgres and keep their data. SQLite ignores text lengths and hides missing sorting, so try database changes on Postgres too (needs Docker, in Git Bash):
+
+```
+cd ./backend
+docker compose up -d --wait db
+TEST_POSTGRES="Host=127.0.0.1;Username=triptales;Password=triptales" dotnet test
+ConnectionStrings__Postgres="Host=127.0.0.1;Database=triptales_dev;Username=triptales;Password=triptales" sh startDevServer.sh
+```
+
+Use `127.0.0.1`, on Windows `localhost` tries IPv6 first and every connection takes seconds.
+
+There are no migrations yet: the tables are only created in an empty database. After changing the model, a deployed database has to be recreated (`docker compose down -v`, deletes all data and uploaded files).
+
 ---
 
 ## Technologies

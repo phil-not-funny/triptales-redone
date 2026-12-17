@@ -54,7 +54,7 @@ namespace Triptales.Webapi.Services
             if (includePostDetails)
                 query = query
                     .Include(u => u.Posts).ThenInclude(p => p.Likes)
-                    .Include(u => u.Posts).ThenInclude(p => p.Comments);
+                    .Include(u => u.Posts).ThenInclude(p => p.Comments.Where(c => c.ParentId == null));
 
             return await query.FirstOrDefaultAsync(u => u.Username == username);
         }
