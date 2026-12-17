@@ -69,7 +69,7 @@ namespace Triptales.Repository
                 .Where(p => p.Title.ToLower().Contains(lowered)
                     || p.Description.ToLower().Contains(lowered)
                     || p.Author.Username.ToLower().Contains(lowered))
-                .OrderByDescending(p => p.CreatedAt)
+                .OrderByDescending(p => p.Id) // CreatedAt only knows the day
                 .Take(limit)
                 .ToListAsync();
         }

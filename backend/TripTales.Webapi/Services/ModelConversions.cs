@@ -31,7 +31,7 @@ namespace Triptales.Webapi.Services
                 _userService.GetFollowers(user.Guid).Count,
                 user.ProfilePicture,
                 user.BannerImage,
-                user.Posts.Count > 0 ? user.Posts.Select(p => ToPostSmallDto(p, p.IsLikedBy(authenticatedGuid))).ToList() : [],
+                user.Posts.Count > 0 ? user.Posts.OrderByDescending(p => p.Id).Select(p => ToPostSmallDto(p, p.IsLikedBy(authenticatedGuid))).ToList() : [],
                 userFollowing);
 
         public UserPublicSmallDto ToUserPublicSmallDto(User user) =>
@@ -69,7 +69,7 @@ namespace Triptales.Webapi.Services
                 a.Days.Select((d, i) => ToPostDayDto(d, ToPostRouteDtos(a, i))).ToList(),
                 a.IsLikedBy(authenticatedGuid),
                 a.Comments.Count,
-                a.Comments.Count > 0 ? a.Comments.Select(c => ToPostCommentDto(c, authenticatedGuid, subComments: false)).ToList() : [],
+                a.Comments.Count > 0 ? a.Comments.OrderByDescending(c => c.Id).Select(c => ToPostCommentDto(c, authenticatedGuid, subComments: false)).ToList() : [],
                 userCommented,
                 a.Pictures.ToList(),
                 a.Places,

@@ -98,6 +98,26 @@ namespace Triptales.Application.Tests
             }
         }
 
+        [Fact]
+        public async Task PostsAndComments_ShouldBeReturnedNewestFirst()
+        {
+            await using (var db = _database.CreateContext())
+                await CreateControllers(db).Posts.AddPost(new("Second trip", "Trip", "2026-12-01", "2026-12-02", new()));
+            await AddComment(new(null, _postGuid, "First"));
+            await AddComment(new(null, _postGuid, "Second"));
+
+            await using var readDb = _database.CreateContext();
+            var (posts, _, repository) = CreateControllers(readDb);
+            var users = new UserService(readDb);
+            var profile = new ModelConversions(users, new NotificationRepository(readDb))
+                .ToUserDetailedDto((await users.GetUserByUsername("anna", includePostDetails: true))!);
+            var post = Assert.IsType<OkObjectResult>((await posts.GetPost(_postGuid)).Result);
+
+            Assert.Equal(new[] { "Second trip", "Reise durch Österreich" }, profile.Posts.Select(p => p.Title));
+            Assert.Equal(new[] { "Second trip", "Reise durch Österreich" }, (await repository.Search("trip", 10)).Select(p => p.Title));
+            Assert.Equal(new[] { "Second", "First" }, Assert.IsType<PostDto>(post.Value).Comments.Select(c => c.Content));
+        }
+
         private async Task<Guid> AddComment(AddCommentCmd cmd)
         {
             await using var db = _database.CreateContext();
