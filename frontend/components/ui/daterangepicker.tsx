@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { differenceInCalendarDays, format, isSameDay } from "date-fns";
+import { differenceInCalendarDays, isSameDay } from "date-fns";
 import { CalendarIcon } from "lucide-react";
+import { useLocale } from "next-intl";
 import { DateRange } from "react-day-picker";
 
-import { cn } from "@/lib/utils";
+import { beautifyDate, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -32,6 +33,7 @@ export function DateRangePicker({
   formatDuration,
 }: DateRangePickerProps) {
   const [open, setOpen] = React.useState(false);
+  const locale = useLocale();
   const [hovered, setHovered] = React.useState<Date | undefined>();
 
   // The first click yields a one-day range; the end is still to be chosen.
@@ -74,8 +76,8 @@ export function DateRangePicker({
           <CalendarIcon />
           {value?.from ? (
             <span>
-              {format(value.from, "PPP")}
-              {value.to && ` – ${format(value.to, "PPP")}`}
+              {beautifyDate(value.from, locale)}
+              {value.to && ` – ${beautifyDate(value.to, locale)}`}
               {days !== null && formatDuration && (
                 <span className="text-muted-foreground ml-2">
                   ({formatDuration(days)})

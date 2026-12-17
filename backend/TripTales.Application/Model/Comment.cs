@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Triptales.Application.Model
 {
@@ -26,5 +27,7 @@ namespace Triptales.Application.Model
         public List<Comment> Comments { get; } = new();
         public List<User> Likes { get; } = new();
         public bool IsDeleted { get; set; } = false;
+
+        public bool IsLikedBy(Guid? userGuid) => userGuid is not null && Likes.Any(u => u.Guid == userGuid);
     }
 }

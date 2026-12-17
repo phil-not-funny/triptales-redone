@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
 using Triptales.Application.Dtos;
 using Triptales.Application.Model;
 using Triptales.Webapi.Infrastructure;
@@ -14,17 +13,13 @@ namespace Triptales.Application.Tests.Services
 {
     public sealed class UserServiceTests : IDisposable
     {
+        private readonly TestDatabase _database = new();
         private readonly TripTalesContext _db;
         private readonly UserService _sut;
 
         public UserServiceTests()
         {
-            var options = new DbContextOptionsBuilder<TripTalesContext>()
-                .UseInMemoryDatabase(Guid.NewGuid().ToString())
-                .Options;
-
-            _db = new TripTalesContext(options);
-            _db.Database.EnsureCreated();
+            _db = _database.CreateContext();
             _sut = new UserService(_db);
         }
 
@@ -97,8 +92,8 @@ namespace Triptales.Application.Tests.Services
 
         public void Dispose()
         {
-            _db.Database.EnsureDeleted();
             _db.Dispose();
+            _database.Dispose();
         }
     }
 }

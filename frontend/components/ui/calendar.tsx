@@ -2,8 +2,10 @@
 
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { useLocale } from "next-intl"
 import { DayButton, DayPicker } from "react-day-picker"
 
+import { LANGUAGES } from "@/i18n/utils"
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
 
@@ -13,8 +15,11 @@ function Calendar({
   showOutsideDays = true,
   ...props
 }: React.ComponentProps<typeof DayPicker>) {
+  const locale = useLocale()
+
   return (
     <DayPicker
+      locale={LANGUAGES.find((l) => l.code === locale)?.calendar}
       showOutsideDays={showOutsideDays}
       className={cn("p-3", className)}
       classNames={{

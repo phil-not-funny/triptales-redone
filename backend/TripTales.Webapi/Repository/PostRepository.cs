@@ -45,9 +45,12 @@ namespace Triptales.Repository
             RemoveRoutes(routes);
             foreach (var comment in post.Comments.ToList())
                 await _comments.RemoveWithDescendants(comment);
+            _db.RemoveRange(await _db.Notifications.Where(n => n.Context.Post!.Guid == guid).ToListAsync());
 
+            var pictures = post.AllPictures().ToList();
             _db.Posts.Remove(post);
             await _db.SaveChangesAsync();
+            await DeletePictureFiles(pictures);
             await DeleteRouteFiles(routes);
             return true;
         }
@@ -66,7 +69,7 @@ namespace Triptales.Repository
                 .Where(p => p.Title.ToLower().Contains(lowered)
                     || p.Description.ToLower().Contains(lowered)
                     || p.Author.Username.ToLower().Contains(lowered))
-                .OrderByDescending(p => p.CreatedAt)
+                .OrderByDescending(p => p.Id) // CreatedAt only knows the day
                 .Take(limit)
                 .ToListAsync();
         }

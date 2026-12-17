@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using Bogus;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
@@ -14,7 +15,12 @@ namespace Triptales.Webapi.Infrastructure
     public class TripTalesContext : DbContext
     {
         public TripTalesContext(DbContextOptions<TripTalesContext> options)
-            : base(options) { }
+            : base(options)
+        {
+            // SQLite's own lower() only knows ASCII, so ToLower() in queries would miss "Österreich".
+            if (Database.GetDbConnection() is SqliteConnection connection)
+                connection.CreateFunction("lower", (string? text) => text?.ToLowerInvariant(), isDeterministic: true);
+        }
 
         public DbSet<User> Users => Set<User>();
         public DbSet<Post> Posts => Set<Post>();
@@ -119,13 +125,16 @@ namespace Triptales.Webapi.Infrastructure
                                 f.Address.County());
             }).Generate(5).ToList();
 
+            // Fixed guids, so tokens of the test accounts stay valid when the database is recreated.
             var admin = new User("admin", "admin@triptales.at", "admin", "Administrator", "This is THE REAL Administrator Account of Triptales.", "Spengergasse 5, Vienna, Austria", "Bauerbar")
             {
+                Guid = new Guid("80611703-4931-4516-b569-bba652201415"),
                 Verified = true,
                 Role = UserRole.Admin
             };
             var intrexx = new User("intrexx", "admin@intrexx.com", "intrexx", "Intrexx GmbH", "This is the true official real account of Intrexx GmbH", "Eugen-Martin-Straße 2, Freiburg, Germany", null)
             {
+                Guid = new Guid("dca67e54-a03a-41d5-9b55-7bdefb1318a0"),
                 Role = UserRole.User
             };
             Users.Add(admin);

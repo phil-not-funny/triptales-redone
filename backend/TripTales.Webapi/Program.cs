@@ -8,7 +8,6 @@ using Triptales.Webapi.Services;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Triptales.Repository;
-using Triptales.Application.Dtos;
 using Triptales.Webapi.Infrastructure;
 using Microsoft.Extensions.FileProviders;
 using System;
@@ -51,7 +50,6 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 builder.Services.AddControllers();
-builder.Services.AddAutoMapper(typeof(MappingProfile));
 builder.Services.AddDbContext<TripTalesContext>(opt => opt.UseSqlite("DataSource=Triptales.db",
     // Split queries avoid the cartesian explosion of several collection Includes (posts, comments, likes).
     sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
@@ -105,7 +103,9 @@ using (var scope = app.Services.CreateScope())
         if (app.Environment.IsDevelopment())
             db.Database.EnsureDeleted();
         db.Database.EnsureCreated();
-        db.SeedDatabase();
+        // Demo data with well-known passwords; seeding a database that already has it would fail.
+        if (app.Environment.IsDevelopment())
+            db.SeedDatabase();
     }
 }
 

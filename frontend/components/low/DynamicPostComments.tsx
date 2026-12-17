@@ -3,7 +3,7 @@
 import { PostCommentResponse, PostResponse } from "@/types/RequestTypes";
 import Comment from "./Comment";
 import { useEffect, useState } from "react";
-import PostService from "@/lib/services/postService";
+import PostService, { MAX_COMMENT_LENGTH } from "@/lib/services/postService";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader } from "../ui/card";
 import { Textarea } from "../ui/textarea";
@@ -89,6 +89,7 @@ const DynamicPostComments: React.FC<Props> = ({ post }) => {
                 <Textarea
                   value={commentContent}
                   onChange={(e) => setCommentContent(e.target.value)}
+                  maxLength={MAX_COMMENT_LENGTH}
                   placeholder={tCommon("writeComment")}
                   className="w-full resize-none"
                   rows={3}

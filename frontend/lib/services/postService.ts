@@ -15,6 +15,9 @@ import { HttpStatusCode } from "axios";
 import api from "../api";
 import { fetchValidated, succeeds } from "./requestHelpers";
 
+/** Keep in sync with AddCommentCmd in the backend. */
+export const MAX_COMMENT_LENGTH = 5000;
+
 type GetRandomPostsClientResponse = {
   success: boolean;
   data: PostResponseSmall[];

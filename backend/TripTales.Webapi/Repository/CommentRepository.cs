@@ -38,8 +38,8 @@ namespace Triptales.Repository
         }
 
         /// <summary>
-        /// Marks a comment, its complete reply tree and all of their like rows as
-        /// deleted, deepest reply first. Every foreign key in the model is configured
+        /// Marks a comment, its complete reply tree and all of their like rows and
+        /// notifications as deleted, deepest reply first. Every foreign key in the model is configured
         /// as RESTRICT (see TripTalesContext.OnModelCreating), so dependents have to be
         /// removed explicitly or SQLite rejects the delete. Does not call SaveChanges.
         /// </summary>
@@ -51,6 +51,7 @@ namespace Triptales.Repository
 
             await _db.Entry(comment).Collection(c => c.Likes).LoadAsync();
             comment.Likes.Clear();
+            _db.RemoveRange(await _db.Notifications.Where(n => n.Context.Comment!.Guid == comment.Guid).ToListAsync());
             _db.Comments.Remove(comment);
         }
 
@@ -75,6 +76,8 @@ namespace Triptales.Repository
                 .ThenInclude(c => c.Comments)
             .Include(c => c.Comments)
                 .ThenInclude(c => c.Author)
+            .Include(c => c.Comments)
+                .ThenInclude(c => c.Likes)
             .Include(c => c.Author)
             .Include(c => c.Post)
             .Include(c => c.Likes)

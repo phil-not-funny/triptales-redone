@@ -34,7 +34,7 @@ import {
   parseDateOnlyString,
   toDateOnlyString,
 } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { v4 as uuidv4 } from "uuid";
 import { PostResponse } from "@/types/RequestTypes";
 import { Place, PostRoute } from "@/types/ModelTypes";
@@ -96,6 +96,7 @@ export function PostForm(props: PostFormProps) {
   const tCommon = useTranslations("Common");
   const tDay = useTranslations("Forms.NewPostForm.day");
   const tPicture = useTranslations("Forms.PictureForm");
+  const locale = useLocale();
 
   const rangeError = t("validation.dateRangeRequired");
   const formSchema = z.object({
@@ -320,7 +321,7 @@ export function PostForm(props: PostFormProps) {
                   <DayBadge label={String(idx + 1)} color={dayColor(idx)} />
                   {tCommon("day")} {idx + 1}{" "}
                   <span className="text-muted-foreground">
-                    {beautifyDate(parseDateOnlyString(day.date))}
+                    {beautifyDate(day.date, locale)}
                   </span>
                   {day.places.length > 0 && (
                     <span className="text-muted-foreground flex items-center gap-1">

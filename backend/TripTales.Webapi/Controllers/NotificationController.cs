@@ -2,7 +2,6 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Graph;
 using Triptales.Application.Model;
 using Triptales.Repository;
 using Triptales.Webapi.Controllers;

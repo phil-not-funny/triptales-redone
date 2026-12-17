@@ -40,10 +40,7 @@ namespace Triptales.Webapi.Services
 
         public async Task<User?> GetUserByUsername(string username, bool includePostDetails = false)
         {
-            IQueryable<User> query = _db.Users
-                .Include(u => u.Following)
-                .Include(u => u.LikedPosts)
-                .Include(u => u.Posts);
+            var query = UsersWithRelationships();
 
             // Only needed where the posts themselves are rendered (profile page).
             if (includePostDetails)
@@ -53,5 +50,14 @@ namespace Triptales.Webapi.Services
 
             return await query.FirstOrDefaultAsync(u => u.Username == username);
         }
+
+        public Task<User?> GetUserByGuid(Guid guid) =>
+            UsersWithRelationships().FirstOrDefaultAsync(u => u.Guid == guid);
+
+        private IQueryable<User> UsersWithRelationships() =>
+            _db.Users
+                .Include(u => u.Following)
+                .Include(u => u.LikedPosts)
+                .Include(u => u.Posts);
     }
 }

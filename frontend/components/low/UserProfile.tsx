@@ -2,12 +2,12 @@ import { UserDetailedResponse } from "@/types/RequestTypes";
 import { Verified } from "lucide-react";
 import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
 import { PropsWithClassName } from "@/types/ComponentTypes";
-import { formatDateOnlyString } from "@/lib/utils";
+import { formatDateString } from "@/lib/utils";
 import Image from "next/image";
 import Avatar from "./Avatar";
 import UserProfileControls from "./UserProfileControls";
 import { FollowerCount, UserFollowProvider } from "./UserFollowContext";
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 const UserProfileCardContent = async ({ user }: UserProfileProps) => {
   const t = await getTranslations("UserProfile");
@@ -49,7 +49,7 @@ const UserProfileCardContent = async ({ user }: UserProfileProps) => {
           <div className="md:col-span-2">
             <h3 className="text-sm font-medium">{t("joined")}</h3>
             <p className="mt-1 text-xs">
-              {formatDateOnlyString(user.memberSince)}
+              {formatDateString(user.memberSince, await getLocale())}
             </p>
           </div>
           {user.placeOfResidence && (
