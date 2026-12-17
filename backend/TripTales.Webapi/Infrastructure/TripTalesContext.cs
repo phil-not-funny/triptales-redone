@@ -27,6 +27,11 @@ namespace Triptales.Webapi.Infrastructure
         public DbSet<Comment> Comments => Set<Comment>();
         public DbSet<Notification> Notifications => Set<Notification>();
 
+        // Postgres lowercases unquoted names, so PascalCase tables would need quotes in handwritten SQL.
+        // Names set explicitly with ToTable() are not converted, write those in snake_case.
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) =>
+            optionsBuilder.UseSnakeCaseNamingConvention();
+
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
             configurationBuilder.Properties<Enum>().HaveConversion<string>();
 
@@ -34,13 +39,13 @@ namespace Triptales.Webapi.Infrastructure
         {
             modelBuilder.Entity<Post>().HasMany(p => p.Likes)
                 .WithMany(u => u.LikedPosts)
-                .UsingEntity(j => j.ToTable("PostLikes"));
+                .UsingEntity(j => j.ToTable("post_likes"));
             modelBuilder.Entity<Comment>().HasMany(c => c.Likes)
                 .WithMany(u => u.LikedPostComments)
-                .UsingEntity(j => j.ToTable("PostCommentLikes"));
+                .UsingEntity(j => j.ToTable("post_comment_likes"));
             modelBuilder.Entity<User>().HasMany(u => u.Following)
                 .WithMany()
-                .UsingEntity(j => j.ToTable("UserFollows"));
+                .UsingEntity(j => j.ToTable("user_follows"));
             modelBuilder.Entity<Post>().HasOne(p => p.Author)
                 .WithMany(u => u.Posts)
                 .OnDelete(DeleteBehavior.Restrict);
@@ -49,8 +54,8 @@ namespace Triptales.Webapi.Infrastructure
                 .OnDelete(DeleteBehavior.Restrict);
             modelBuilder.Entity<Post>().HasMany(p => p.Days).WithOne().IsRequired();
             modelBuilder.Entity<Post>().HasMany(p => p.Routes).WithOne().IsRequired();
-            modelBuilder.Entity<Day>().ToTable("Days");
-            modelBuilder.Entity<PostRoute>().ToTable("PostRoutes")
+            modelBuilder.Entity<Day>().ToTable("days");
+            modelBuilder.Entity<PostRoute>().ToTable("post_routes")
                 .HasOne(r => r.Day).WithMany().OnDelete(DeleteBehavior.SetNull);
             StoreAsJson(modelBuilder.Entity<Post>().Property(p => p.Places));
             StoreAsJson(modelBuilder.Entity<Day>().Property(d => d.Places));
