@@ -26,17 +26,12 @@ import {
 import Link from "next/link";
 import Image from "next/image";
 import useUser from "@/hooks/useUser";
-import UserService, {
-  USER_NOTIFICATIONS_UPDATED_EVENT,
-  USER_UPDATED_EVENT,
-} from "@/lib/services/userService";
-import { NOTIFICATIONS_READ_EVENT } from "@/lib/services/notificationService";
+import UserService from "@/lib/services/userService";
 import Avatar from "../low/Avatar";
 import LanguageSwitcher from "../low/LanguageSwitcher";
 import ThemeSwitcher from "../low/ThemeSwitcher";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
 
 type Category = {
   title: string;
@@ -53,37 +48,9 @@ type Item = {
 };
 
 export default function AppSidebar() {
-  const { user, loggedIn, refreshUser } = useUser();
+  const { user, loggedIn } = useUser();
   const t = useTranslations("Sidebar");
-  const [updatedUnreadCount, setUpdatedUnreadCount] = useState<number | null>(
-    null,
-  );
-  const unreadCount = updatedUnreadCount ?? user?.notifications ?? 0;
-
-  useEffect(() => {
-    const refresh = () => {
-      void refreshUser();
-    };
-    const updateUnreadCount = (event: Event) => {
-      const count = (event as CustomEvent<number>).detail;
-      if (typeof count === "number") setUpdatedUnreadCount(count);
-    };
-
-    window.addEventListener(NOTIFICATIONS_READ_EVENT, refresh);
-    window.addEventListener(USER_UPDATED_EVENT, refresh);
-    window.addEventListener(
-      USER_NOTIFICATIONS_UPDATED_EVENT,
-      updateUnreadCount,
-    );
-    return () => {
-      window.removeEventListener(NOTIFICATIONS_READ_EVENT, refresh);
-      window.removeEventListener(USER_UPDATED_EVENT, refresh);
-      window.removeEventListener(
-        USER_NOTIFICATIONS_UPDATED_EVENT,
-        updateUnreadCount,
-      );
-    };
-  }, [refreshUser]);
+  const unreadCount = user?.notifications ?? 0;
 
   const navItems: Item[] = [
     { title: t("home"), url: "/", icon: Home },

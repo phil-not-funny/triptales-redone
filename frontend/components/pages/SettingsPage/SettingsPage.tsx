@@ -17,28 +17,28 @@ export interface UserSettingsProps {
 
 const SettingsPage: React.FC = () => {
   const { user: savedUser } = useUser();
-  // The loaded profile is stored with the username it belongs to, so a change
-  // of the logged-in user shows the loading state again without extra state.
+  // The loaded profile is stored with the guid it belongs to, so a change of the
+  // logged-in user shows the loading state again, but a new username does not.
   const [loaded, setLoaded] = useState<{
-    username: string;
+    guid: string;
     user: UserDetailedResponse | null;
   } | null>(null);
   const t = useTranslations("Sorry");
 
-  const username = savedUser?.username;
-  const loading = !username || loaded?.username !== username;
+  const { guid, username } = savedUser ?? {};
+  const loading = !guid || loaded?.guid !== guid;
   const user = loaded?.user ?? null;
 
   useEffect(() => {
-    if (!username) return;
+    if (!guid || !username) return;
     let cancelled = false;
     UserService.getByUsername(username).then((response) => {
-      if (!cancelled) setLoaded({ username, user: response });
+      if (!cancelled) setLoaded({ guid, user: response });
     });
     return () => {
       cancelled = true;
     };
-  }, [username]);
+  }, [guid, username]);
 
   return loading ? (
     <Loading />

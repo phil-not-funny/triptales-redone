@@ -2,7 +2,7 @@
 
 import Avatar from "@/components/low/Avatar";
 import Loading from "@/components/top/Loading";
-import { NOTIFICATIONS_READ_EVENT } from "@/lib/services/notificationService";
+import useUser from "@/hooks/useUser";
 import NotificationService from "@/lib/services/notificationService";
 import { NotificationResponse } from "@/types/RequestTypes";
 import { useLocale, useTranslations } from "next-intl";
@@ -31,6 +31,7 @@ const notificationIcons: Record<NotificationResponse["type"], LucideIcon> = {
 export default function InboxPage() {
   const t = useTranslations("Inbox");
   const locale = useLocale();
+  const { refreshUser } = useUser();
   const [notifications, setNotifications] = useState<NotificationResponse[]>(
     [],
   );
@@ -57,9 +58,7 @@ export default function InboxPage() {
 
       readRequest.current ??= NotificationService.readAll().then(
         (markedAsRead) => {
-          if (markedAsRead) {
-            window.dispatchEvent(new Event(NOTIFICATIONS_READ_EVENT));
-          }
+          if (markedAsRead) void refreshUser();
           return markedAsRead;
         },
       );
@@ -69,7 +68,7 @@ export default function InboxPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [refreshUser]);
 
   return (
     <section className="flex w-full flex-col items-center gap-6 xl:w-4xl">
